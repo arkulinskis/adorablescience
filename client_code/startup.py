@@ -12,4 +12,6 @@ LEGAL_THEME = {"accent": "#6c4fd8"}  # colours for the Privacy & Terms page (mat
 legal.setup(LEGAL_THEME)
 state.set_me(state.call("get_me"))
 legal.refresh_soon()  # Privacy & Terms: records the sign-up tick, or reminds people to review
+from . import items  # payments: free until the App Secret stripe_secret_key is set
+items.handle_return()
 router.start()

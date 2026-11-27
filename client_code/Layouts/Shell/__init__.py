@@ -3,7 +3,7 @@ import random
 from anvil import *
 
 from ._anvil_designer import ShellTemplate
-from ... import auth, bits, router, state
+from ... import auth, bits, router, state, support
 from ...lab_config import LAB_FACTS
 
 THEMES = ("auto", "light", "dark")
@@ -27,6 +27,7 @@ class Shell(ShellTemplate):
         me = state.me()
         self.member_actions.visible = bool(me)
         self.join_link.visible = not me
+        self.support_part.visible = bool(me) and support.on()   # optional supporter link, hidden until Stripe is set up
         tabs = [("home", "#", "📰 Front page", 0), ("writers", "#writers", "🧑‍🔬 Writers", 0)]
         if me:
             tabs += [("write", "#write", "✍️ Write", 0), ("lab", "#lab", "🧫 My lab", 0)]
@@ -38,6 +39,9 @@ class Shell(ShellTemplate):
             bits.text(d["me_name"], me["name"])
         self.nav_panel.items = [{"key": k, "href": h, "label": l, "badge": b, "on": k == nav} for k, h, l, b in tabs]
         self._show_theme()
+
+    def support_click(self, event):
+        support.choose()
 
     def _fact(self):
         bits.text(self.dom_nodes["fact"], random.choice(LAB_FACTS))

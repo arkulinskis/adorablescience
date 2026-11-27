@@ -84,6 +84,16 @@ browsers. Checks: `python tools/check.py` and `python -I tools/ui_test.py`.
 `## Heading` · `**bold**` · `*italic*` · `- bullet` · `1. numbered` · `> quote` ·
 `!! lab note` (callout) · `[text](https://link)` · `[1]` cites source #1
 
+## Support this app (optional, $5 / $15 once)
+
+Supporter payments only: nothing in Adorable Science is locked, and nobody is asked to pay. A quiet "Support this app" link in the footer (signed-in members only) opens a small choice
+($5 / $15, products in `server_code/items_config.py`, kind "support") that goes to Stripe Checkout. Sponsored posts
+are sold by hand (nothing in the app for that). It is **off until the App Secret `stripe_secret_key` is set**: until then
+the link stays hidden and the app looks exactly as before. The Review desk's **Item sales** button lists the payments
+(refund, cancel, grant). Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`. Shared kit files (same in every app,
+change them in APP_MAKER/template-forms): `server_code/Items.py`, `client_code/items.py`, `client_code/Dialogs/ItemOffer`,
+`client_code/Dialogs/ItemSales`, `tools/testing/test_items.py`, `tools/ui/items.js`; this app's own: `client_code/support.py`.
+
 <!-- libraries:start -->
 ## Libraries and outside services
 

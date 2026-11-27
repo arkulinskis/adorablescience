@@ -30,6 +30,11 @@ class Review(ReviewTemplate):
             self._load_tab()
 
     # ---------------------------------------------------------------- the desk
+    @handle("items_button", "click")
+    def items_button_click(self, **event_args):
+        from ...Dialogs.ItemSales import ItemSales
+        alert(ItemSales(), buttons=[], role="app-dialog", large=True)
+
     def tab_click(self, event):
         self.tab = event.currentTarget.getAttribute("data-tab")
         self._reload()

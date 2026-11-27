@@ -72,6 +72,7 @@ study_size, caveat), `sources`, `boops`, `lab_log`.
 - **Public page / feed change:** server_code/Public.py (inline CSS, light + dark; escape with html.escape; body via
   Render.markdown). Never build it from full_article (that one reads the viewer).
 - **Article formatting:** extend Render.py (escape first) and the README's formatting line.
+- **Supporter payments** (kit `item`, off until App Secret `stripe_secret_key`): products in server_code/items_config.py (`"kind": "support"`), the link via `support.on()` / `support.choose()` (client_code/support.py). Never lock anything with them; shared kit files are edited only in APP_MAKER/template-forms.
 
 ## Gotchas
 
