@@ -150,8 +150,8 @@ def put_opt(row, **cols):
     for col, value in cols.items():
         try:
             row[col] = value
-        except Exception:
-            pass
+        except Exception as e:  # column not created yet; a real failure must still be traceable
+            print("put_opt %s failed: %r" % (col, e))
 
 
 def subject_of(key):
