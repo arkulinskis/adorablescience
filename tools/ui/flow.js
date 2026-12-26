@@ -100,11 +100,11 @@
     await page('#review', () => $$('.as-labrow').length);
     ok($$('.as-labrow').some((r) => r.textContent.includes(title)), 'review desk: the article is in the queue');
     await page('#review/' + no, () => $('.as-decide') && vis($('.as-decide')));
-    ok($$('.as-check-row').length === 7 && /Single specimen/.test(text($('.as-meter-label'))), 'review: checklist (7) + meter');
+    ok($$('.as-check-row').length >= 9 && /Single specimen/.test(text($('.as-meter-label'))), 'review: checklist + meter');
     btn(/Send back/).click();
     await sleep(800);
     ok(location.hash === '#review/' + no, 'send back without a note is refused');
-    type($('.as-decide textarea'), 'Lovely! Could you add a second source?');
+    type($$('.as-decide textarea').find(vis), 'Lovely! Could you add a second source?');
     btn(/Send back/).click();
     await until(() => location.hash === '#review' && window.UI_READY, 'back on the desk');
     await T.signOut();
@@ -129,7 +129,7 @@
     await until(() => location.hash === '#review' && window.UI_READY, 'approved');
     ok(true, 'approve with Feature ticked');
     await page('#', () => $('.as-lead') && vis($('.as-lead')));
-    ok(text($('.as-lead h2')) === title && /Featured/.test(text($('.as-lead-flag'))), 'front: the approved article leads, featured');
+    ok(text($('.as-lead h2 a')) === title && /Featured/.test(text($('.as-lead-flag'))), 'front: the approved article leads, featured');
 
     // ---- reading it: boop; the desk's other lists; writers
     await page('#article/' + no, () => $('.as-boop'));

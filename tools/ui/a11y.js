@@ -9,8 +9,9 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#', '#topic/critters', '#writers', '#join', 'ARTICLE'];  // ARTICLE = the first article on the front page
-  const MEMBER = ['#write', '#lab', '#review', 'REVIEW', '#me', 'WRITER'];   // as the Lab Director (sees every page)
+  const PUBLIC = ['#', '#topic/critters', '#writers', '#join', 'ARTICLE', '#try', '#friday', '#shelf'];  // ARTICLE = the first article on the front page
+  const MEMBER = ['#write', '#lab', '#review', 'REVIEW', '#me', 'WRITER', '#first', '#extras/1', '#extras/1/words', '#extras/1/try', '#extras/1/listen',
+    '#class/1', '#desk/extras', '#desk/extras/2/class', '#desk/questions', '#desk/friday', '#desk/shelf'];   // as the Lab Director (sees every page)
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function until(fn, what, ms) {
@@ -36,6 +37,7 @@
 
   async function scan(hash, ready) {
     await page(hash, ready);
+    await until(() => !$('[data-notify="container"]'), 'toasts gone', 15000);  // a half faded toast fails contrast
     for (const theme of ['light', 'dark']) { window.UI.setTheme(theme); await sleep(900); /* let colour transitions and toasts settle */ await axeRun(hash + ' ' + theme); }
     window.UI.setTheme('auto');
   }

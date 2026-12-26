@@ -40,7 +40,7 @@ window.T = (function () {
     await T.page('#join', () => T.fields().length === 2);
     T.type(T.fields()[0], email); T.type(T.fields()[1], pw);
     T.submitJoin();
-    for (let i = 0; i < 60; i++) { await T.sleep(250); if (T.signedIn() && window.UI_READY) return true; if (T.$$('.anvil-role-msg-error').some(T.vis)) return false; }
+    for (let i = 0; i < 60; i++) { await T.sleep(250); if (T.signedIn() && window.UI_READY) return true; if (i > 11 && T.$$('.anvil-role-msg-error').some(T.vis)) return false; }
     return T.signedIn();
   };
   T.signUp = async function (email, pw, where) {
