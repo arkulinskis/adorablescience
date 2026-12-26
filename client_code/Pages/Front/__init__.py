@@ -50,6 +50,7 @@ class Front(FrontTemplate):
         self.watch_box.visible = plain
         bits.text(nodes["stat_articles"], st["articles"])
         bits.text(nodes["stat_writers"], st["writers"])
+        bits.text(nodes["stat_word"], "writer" if st["writers"] == 1 else "writers")
         bits.text(nodes["stat_sources"], st["sources"])
 
         chips = [{"href": "#", "label": "✨ Everything", "count": st["articles"], "tone": "", "on": not self.category}]

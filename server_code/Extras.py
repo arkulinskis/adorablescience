@@ -243,7 +243,7 @@ def suggest_words(a):
     r = _row(a, "words")
     have = {w["word"].lower() for w in ((r["data"] or {}).get("items") or [])} if r is not None else set()
     body = (a["body"] or "").lower()
-    return [{"word": w, "why": why} for w, why in StarterExtras.GLOSSARY
+    return [{"word": w, "why": why} for w, why in StarterExtras.GLOSSARY.items()
             if w.lower() not in have and re.search(r"(?<!\w)%s(?!\w)" % re.escape(w.lower()), body)][:8]
 
 

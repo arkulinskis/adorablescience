@@ -80,10 +80,10 @@
 /* ===================================================================== the app only */
 /* front page: an open first screen on the graph paper, with the bench */
 .asn-hero { display: grid; grid-template-columns: minmax(0, 4.4fr) minmax(0, 6.6fr); gap: 0 28px; align-items: center; margin: 6px 0 30px; }
-.asn-hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.5rem); line-height: 1.06; margin: 0 0 14px; }
+.asn-hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.5rem); line-height: 1.06; margin: 0 0 26px; }
 .asn-hero-copy > p { font-size: 1.1rem; color: var(--as-ink-soft); max-width: 46ch; margin: 0 0 18px; }
 .asn-bench { min-width: 0; }
-.asn-bench .nd-stage { height: clamp(300px, 35vw, 440px); cursor: pointer; }
+.asn-bench .nd-stage { height: clamp(290px, 28vw, 370px); cursor: pointer; }
 .asn-still { width: 100%; height: 100%; object-fit: contain; }
 .asn-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 0; }
 .asn-act { font: 800 .95rem/1.2 var(--as-text); min-height: 44px; padding: 9px 16px; border-radius: 99px; border: 2.5px solid var(--as-line); background: var(--as-card); color: var(--as-ink); cursor: pointer; transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease; }
@@ -137,6 +137,12 @@
 .asn-fix { margin: 0 0 20px; padding: 16px 0; border-block: 1.5px solid var(--asn-line); }
 
 @media (max-width: 860px) {
-  .asn-hero { grid-template-columns: minmax(0, 1fr); gap: 6px; } .asn-hero h1 { margin-bottom: 8px; } .asn-hero-copy > p { font-size: 1rem; margin-bottom: 12px; } .asn-bench .nd-stage { height: 290px; min-height: 0; }
+  .asn-hero { grid-template-columns: minmax(0, 1fr); gap: 6px; } .asn-hero-copy { display: contents; } .asn-hero h1 { margin-bottom: 14px; }
+  .asn-hero-copy > :not(h1) { order: 2; } .asn-hero-copy > p { font-size: 1rem; margin: 10px 0 8px; } .asn-act { padding: 9px 13px; font-size: .9rem; } .asn-bench .nd-stage { height: 290px; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .asn-row-cover, .asn-act, .asn-more > summary::after { transition: none; } }
+.asn-friday a.as-btn-primary { color: #fff !important; }
+.anvil-role-asn-check .checkbox label, .anvil-role-asn-check label { display: flex !important; align-items: center; gap: 10px; padding-left: 0; }
+.anvil-role-asn-check input[type=checkbox] { position: static; margin: 0 !important; flex: none; }
+@media (max-width: 700px) { .asn-lead .as-lead-flag { position: static; transform: none; } }
+@media (max-width: 640px) { .as-topbar { gap: 8px; } .as-brand-name { font-size: 1.2rem; } .as-brand { gap: 7px; } .as-brand-mark { width: 34px; height: 42px; } .as-me { padding: 4px; flex: none; } }

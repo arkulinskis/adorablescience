@@ -81,6 +81,9 @@ def approve(kind, checker="", n=no):
     return call("decide_extra", n, kind, r["stamp"], "approve", "", checker)
 
 
+desk = fine(call("get_extras", no))
+assert [k["key"] for k in desk["kinds"]] == list(C.EXTRA) and isinstance(desk["suggest"], list)
+assert fine(call("get_extra_review", no, "listen"))["src"].endswith(".mp3")
 oops(approve("try"), "adult")
 fine(approve("try", "Rita Teacher"))
 fine(approve("class"))

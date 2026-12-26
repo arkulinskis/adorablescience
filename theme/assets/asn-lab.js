@@ -320,7 +320,7 @@
     var h = ND.stage(el, { fov: 28, camera: [0, 3, 9], look: [0, .9, 0], build: function (c) {
       var still = function () { return c.still || ND.calm(); }, K = kit(c);
       K.lights(true); s = MAKE[kind](K, still); s.group.rotation.y = s.turn || 0; if (kind === 'wombat') s.group.position.x = .5; c.scene.add(s.group); c.pickables.push(s.group);
-      return { resize: function (w, hh) { var z = Math.max(6.4, wide * 2.45 / Math.min(1.6, w / hh)); c.camera.position.set(0, 1.1 + z * .2, z); c.camera.lookAt(0, .95, 0); },
+      return { resize: function (w, hh) { var z = Math.max(6.4, wide * 3.6 / (w / hh)); c.camera.position.set(0, 1.1 + z * .2, z); c.camera.lookAt(0, .95, 0); },
         frame: function (t, dt) { s.frame(t, dt); }, pick: function () { api.act(); } };
     } });
     var api = { act: function () { var st = s ? s.act() : ''; if (opt.onAct) opt.onAct(kind, st); if (h) h.redraw(); }, dispose: function () { if (h) h.dispose(); } };
