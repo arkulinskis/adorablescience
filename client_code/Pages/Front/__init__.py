@@ -1,8 +1,9 @@
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import FrontTemplate
 from ... import api, bits, router, state
-from ...lab_config import CATEGORIES, CATEGORY
+from ...lab_config import BENCH_ACTS, CATEGORIES, CATEGORY
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "eoGeoGcAmg8"
@@ -12,12 +13,15 @@ YT_HOWTO = "FiCK1x9olY4"
 
 class Front(FrontTemplate):
     """The front page (#, #topic/<field>): published articles only, newest first, the featured one leading, with
-    field filters and search. The hero and the Watch section show on the unfiltered page."""
+    field filters and search. The hero with the lab bench (theme/assets/asn-lab.js), the shelf and the Watch section
+    show on the unfiltered page."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.category = args[0] if args and args[0] in CATEGORY else ""
         self.query = ""
+        self.bench = None
+        self.since = window.ASN.lastVisit() if getattr(window, "ASN", None) else 0
         if self.category:
             self.page_title = CATEGORY[self.category]["label"]
         state.set_control_attr(self.search_box, "aria-label", "Search the front page")
@@ -33,9 +37,17 @@ class Front(FrontTemplate):
         me = state.me()
         write_href = "#write" if me else "#join/write"
         plain = not self.category and not self.query
+        nodes["write_link"].setAttribute("href", "#first" if me else "#join/first")
+        for c in d["items"] + ([d["lead"]] if d["lead"] else []):
+            c["new"] = bool(self.since and c.get("published_ts", 0) > self.since)
+        nodes["shelf"].innerHTML = d["shelf_html"]  # safe: escaped by the server (Pieces.py)
+        bits.show(nodes["go_friday"], d["has_friday"])
+        bits.show(nodes["go_try"], d["has_try"])
+        bits.show(nodes["corners"], plain and (d["has_friday"] or d["has_try"]))
+        for kind in ("wombat", "bear", "bee"):  # a specimen talks only while its story is published
+            bits.show(nodes["act_" + kind], kind in d["bench"])
         self.hero.visible = plain
         self.watch_box.visible = plain
-        nodes["write_link"].setAttribute("href", write_href)
         bits.text(nodes["stat_articles"], st["articles"])
         bits.text(nodes["stat_writers"], st["writers"])
         bits.text(nodes["stat_sources"], st["sources"])
@@ -95,12 +107,34 @@ class Front(FrontTemplate):
         bits.evidence(n["lead_ev"], c["evidence"])
         bits.early_chip(n["lead_early"], c.get("subject"))
         bits.text(n["lead_link"], c["title"])
+        bits.show(n["lead_new"], bool(c.get("new")))
         n["lead_link"].setAttribute("href", "#article/%d" % c["no"])
         bits.text(n["lead_dek"], c["dek"])
         bits.byline(n["lead_by"], n["lead_by_av"], n["lead_by_name"], n["lead_by_extra"], c["author"],
                     " · %s · %d min read" % (c["ago"], c["minutes"]))
         bits.sources_badge(n["lead_src"], c["sources"])
         bits.text(n["lead_boops"], "🐾 %d" % c["boops"])
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        if self.bench is None and self.hero.visible and self.data["bench"] and getattr(window, "ASN", None):
+            self.bench = window.ASN.bench(self.dom_nodes["bench"], {"onAct": self._acted})
+
+    def act_click(self, event):
+        kind = event.currentTarget.getAttribute("data-act")
+        if self.bench is not None:
+            self.bench.act(kind)
+
+    def _acted(self, kind, bench_state):
+        """A specimen did its thing (button or tap): one line about what the study found, and the way to the story."""
+        n, no = self.dom_nodes, self.data["bench"].get(kind)
+        if no is None:
+            return
+        bits.text(n["found"], BENCH_ACTS[kind][1].get(bench_state, ""))
+        n["found_link"].setAttribute("href", "#article/%d" % no)
+        bits.show(n["found_link"], True)
+        if kind == "bear":
+            bits.text(n["act_bear"], "Add a drop of water" if bench_state == "dry" else "Dry out the water bear")
 
     def _search(self, query):
         self.query = (query or "").strip()

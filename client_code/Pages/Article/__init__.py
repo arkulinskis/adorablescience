@@ -17,13 +17,16 @@ class Article(ArticleTemplate):
 
     def _draw(self):
         a, d = self.a, self.dom_nodes
-        self.view.show(a)
+        self.view.show(a, toy=True)
+        self.ask_box.show(a)
+        bits.show(d["extras_link"], bool(a["may_extras"]))
+        d["extras_link"].setAttribute("href", "#extras/%d" % a["no"])
         bits.show(d["edit_link"], bool(a["can_edit"]))
         d["edit_link"].setAttribute("href", "#write/%d" % a["no"])
         bits.show(d["review_link"], bool(a["viewer_is_admin"]) and a["status"] == "pending")
         d["review_link"].setAttribute("href", "#review/%d" % a["no"])
         self.copy_button.text = "🔗 Copy link" if self._published() else "🔗 Copy preview link"
-        self.share_button.visible = self._published() and bool(window.matchMedia("(pointer: coarse)").matches) \
+        self.share_button.visible = self._published() and bool(getattr(window.matchMedia("(pointer: coarse)"), "matches", False)) \
             and bool(window.Reflect.has(window.navigator, "share"))
 
         bits.show(d["boop_box"], a["status"] == "published")

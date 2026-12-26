@@ -1,8 +1,9 @@
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import ArticleViewTemplate
 from ... import bits
-from ...lab_config import STATUSES
+from ...lab_config import BENCH, BENCH_ACTS, STATUSES
 
 
 class ArticleView(ArticleViewTemplate):
@@ -11,9 +12,10 @@ class ArticleView(ArticleViewTemplate):
     everything first), so it is the only part set as HTML."""
 
     def __init__(self, **properties):
+        self.toy, self.toy_kind = None, ""
         super().__init__(**properties)
 
-    def show(self, a, preview_note=""):
+    def show(self, a, preview_note="", toy=False):
         d = self.dom_nodes
         status = a["status"]
         bits.show(d["banner"], status != "published")
@@ -46,6 +48,14 @@ class ArticleView(ArticleViewTemplate):
         else:
             bits.sources_badge(d["src_none"], 0)
         self._snapshot(a)
+        pieces = a.get("pieces") or {}  # all of it escaped by the server (Pieces.py)
+        d["links"].innerHTML = pieces.get("links") or ""
+        d["more"].innerHTML = (pieces.get("more") or "") + (pieces.get("fixes") or "")
+        self.toy_kind = next((kind for kind, title in BENCH if title == a["title"]), "") if toy else ""
+        bits.show(d["toy_box"], bool(self.toy_kind))
+        bits.show(d["cover"], not self.toy_kind)
+        if self.toy_kind:
+            bits.text(d["toy_button"], BENCH_ACTS[self.toy_kind][0])
 
         d["prose"].innerHTML = a.get("body_html") or ""  # safe: rendered and escaped by the server (Render.py)
 
@@ -71,6 +81,20 @@ class ArticleView(ArticleViewTemplate):
         caveat = a.get("caveat") or ""
         bits.show(d["horses"], bool(caveat))
         bits.text(d["horses_text"], caveat)
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        if self.toy_kind and self.toy is None and getattr(window, "ASN", None):
+            self.toy = window.ASN.mini(self.dom_nodes["toy"], self.toy_kind, {"onAct": self._acted})
+
+    def toy_click(self, event):
+        if self.toy is not None:
+            self.toy.act()
+
+    def _acted(self, kind, toy_state):
+        bits.text(self.dom_nodes["toy_line"], BENCH_ACTS[kind][1].get(toy_state, ""))
+        if kind == "bear":
+            bits.text(self.dom_nodes["toy_button"], "Add a drop of water" if toy_state == "dry" else "Dry out the water bear")
 
     def src_click(self, event):
         target = self.dom_nodes["refs"] if not self.dom_nodes["refs"].hidden else self.dom_nodes["refs_none"]

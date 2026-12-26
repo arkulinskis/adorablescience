@@ -7,6 +7,7 @@
             <p class="as-sub">For Lab Directors: nothing reaches the front page until it's approved here. Check the sources,
             then approve it or send it back with friendly notes.</p></div>
         </header>
+      <nav class="asn-tabs" aria-label="Review desk"><a href="#review" class="on" aria-current="page">Stories</a><a href="#desk/extras">Extras</a><a href="#desk/questions">Questions and help</a><a href="#desk/friday">Friday</a><a href="#desk/shelf">Shelf</a></nav>
         <div class="as-tabs2 as-tabs2-lg ui-seg" role="group" aria-label="Review desk lists">
           <button type="button" class="as-tab2 on" data-tab="queue" anvil:dom-node="tab_queue" anvil:on-dom:click="self.tab_click">🔬 Waiting for review</button>
           <button type="button" class="as-tab2" data-tab="published" anvil:dom-node="tab_published" anvil:on-dom:click="self.tab_click">🚀 Published</button>
@@ -29,6 +30,7 @@
         <div class="as-crumbs"><a href="#review">← Review desk</a><a class="as-linkish" anvil:dom-node="reader_link" href="#">Open the reader view →</a></div>
         <div class="as-editor">
           <div class="as-editor-main">
+            <div class="asn-fix" anvil:name="fix_box"><h2 anvil:dom-node="fix_title">What changed since it was published</h2><div anvil:dom-node="fix_diff"></div><p class="asn-warn" anvil:dom-node="fix_extras" hidden></p></div>
             <article class="as-article as-article-review">
               <anvil-component type="Adorable_Science.Components.ArticleView" name="view"></anvil-component>
               <anvil-component type="Adorable_Science.Components.Notebook" name="notebook"></anvil-component>
@@ -44,12 +46,15 @@
               <anvil-component type="Adorable_Science.Components.Meter" name="meter"></anvil-component></div>
             <div class="as-panel as-decide" anvil:name="decide_box">
               <h2 class="as-panel-title">Your decision</h2>
+              <div anvil:name="fix_form"><label class="as-field"><span class="as-field-label">This is a</span><anvil-component type="DropDown" name="fix_kind_box"></anvil-component></label><label class="as-field"><span class="as-field-label">What readers will see about it</span><anvil-component type="TextArea" name="fix_note_box" prop:height="80"></anvil-component></label>
+                <anvil-component type="CheckBox" name="fix_show_box" prop:checked="true" prop:text="Show what it said before" prop:role='["asn-check"]'></anvil-component></div>
+              <div class="as-field"><span class="as-field-label">When you send it back, tick what's missing</span><div class="asn-tags"><anvil-component type="RepeatingPanel" name="tag_panel" prop:item_template="Adorable_Science.Items.TagTick" prop:role='["contents"]'></anvil-component></div></div>
               <label class="as-field"><span class="as-field-label">Note to the writer</span>
                 <anvil-component type="TextArea" name="note_box" prop:height="120" prop:placeholder="Lovely piece! Could you link the original paper for the second claim?"></anvil-component></label>
               <anvil-component type="CheckBox" name="feature_box" prop:text="⭐ Feature it at the top of the front page" prop:role='["as-check"]'></anvil-component>
               <anvil-component type="Button" name="approve_button" prop:text="🚀 Approve &amp; publish" prop:role='["btn", "btn-good", "btn-block"]'></anvil-component>
               <anvil-component type="Button" name="send_back_button" prop:text="🧪 Send back: needs more data" prop:role='["btn", "btn-soft", "btn-block"]'></anvil-component>
-              <p class="as-muted as-small">Sending back needs a note, so the writer knows what to fix.</p>
+              <p class="as-muted as-small">Sending back needs a tick or a note, so the writer knows what to fix.</p>
             </div>
             <div class="as-panel" anvil:name="closed_box"><h2 class="as-panel-title">Not in the queue</h2>
               <p>This article is <b anvil:dom-node="closed_status"></b>, so there’s nothing to decide right now.</p>

@@ -138,20 +138,36 @@ def profile(user):
 # New columns (study_subject, study_size, caveat: Nov 2026) exist in the live database only once the user accepts
 # Anvil's Schema Mismatch alert. Until then reads give the default and writes are skipped, so nothing breaks.
 
+# (Asked from the table's own column list, never by catching errors: a broad except around a write would swallow Anvil's
+# TransactionConflict, and the save would be lost without a word.)
+_COLS: dict = {}
+
+
+def table(name):
+    """A table added after launch, or None until the schema change is accepted."""
+    return getattr(app_tables, name, None)
+
+
+def has_col(col, table_name="articles"):
+    known = _COLS.get(table_name)
+    if known is None or col not in known:  # ask again when it isn't there: it may have been accepted since
+        tab = table(table_name)
+        known = _COLS[table_name] = {c["name"] for c in tab.list_columns()} if tab is not None else set()
+    return col in known
+
+
 def opt(row, col, default=""):
-    try:
-        v = row[col]
-    except Exception:
+    """An article's column added after launch (or the default)."""
+    if not has_col(col):
         return default
+    v = row[col]
     return default if v is None else v
 
 
 def put_opt(row, **cols):
-    for col, value in cols.items():
-        try:
-            row[col] = value
-        except Exception as e:  # column not created yet; a real failure must still be traceable
-            print("put_opt %s failed: %r" % (col, e))
+    have = {c: v for c, v in cols.items() if has_col(c)}
+    if have:
+        row.update(**have)
 
 
 def subject_of(key):
@@ -225,6 +241,7 @@ def card(a):
         "minutes": int(a["reading_min"] or 1),
         "featured": bool(a["featured"]),
         "review_note": a["review_note"] or "",
+        "published_ts": a["published_at"].timestamp() if status == "published" and a["published_at"] else 0,
     }
 
 
@@ -239,6 +256,26 @@ def history_of(article):
     } for r in rows[:20]]
 
 
+def iso(d):
+    if d is not None and d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc).isoformat() if d is not None else ""
+
+
+def setting(key, default=None):
+    tab = table("lab_settings")
+    row = tab.get(key=key) if tab is not None else None
+    return default if row is None or row["value"] is None else row["value"]
+
+
+def put_setting(key, value):
+    row = app_tables.lab_settings.get(key=key)
+    if row is None:
+        app_tables.lab_settings.add_row(key=key, value=value)
+    else:
+        row["value"] = value
+
+
 def log(article, action, note=""):
     app_tables.lab_log.add_row(article=article, actor=me(), action=action, note=note or "", at=now())
 
@@ -248,12 +285,25 @@ def full_article(a, viewer):
     d = card(a)
     d["study_size"] = opt(a, "study_size")
     d["caveat"] = opt(a, "caveat")
+    d["replication"], d["change_minds"] = opt(a, "replication"), opt(a, "change_minds")
+    d["did_study"] = bool(opt(a, "writer_did_study", False))
     sources = sources_of(a)
     d["sources_list"] = sources
-    d["body_html"] = Render.markdown(a["body"] or "", sources)
+    d["body_html"] = Render.markdown(a["body"] or "", sources, Render.words_of(a))
     owner = same_user(viewer, a["author"])
+    from . import Corrections, Extras, Pieces, Questions  # (they build on this module)
+    d["sure"] = C.sureness(opt(a, "study_subject"), a["evidence"], opt(a, "study_size"), opt(a, "replication"))
+    d["extras"] = Extras.for_readers(a)
+    d["corrections"] = Corrections.log_of(a) if a["status"] == "published" else []
+    d["ask"] = Questions.for_readers(a) if a["status"] == "published" else None
+    d["may_extras"] = Extras.may_edit(viewer, a)
+    d["pieces"] = {
+        "links": Pieces.links_html(d["no"], d["extras"], d["sure"], d["corrections"], d["ask"]),
+        "more": "".join([Pieces.listen_html(d["extras"].get("listen")), Pieces.try_html(d["extras"].get("try")),
+                         Pieces.sure_html(d["sure"], d["change_minds"])]),
+        "answers": Pieces.answers_html(d["ask"]), "fixes": Pieces.corrections_html(d["corrections"])}
     d["is_author"] = owner
-    d["can_edit"] = owner
+    d["can_edit"] = d["may_extras"]
     d["viewer_is_admin"] = is_admin(viewer)
     d["booped"] = bool(viewer is not None and app_tables.boops.get(article=a, user=viewer) is not None)
     if owner or is_admin(viewer):

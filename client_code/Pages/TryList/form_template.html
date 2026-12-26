@@ -1,0 +1,15 @@
+<anvil-form layout="Adorable_Science.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="as-page">
+      <header class="as-pagehead"><div><h1>Try this at home</h1>
+        <p class="as-sub">Small, cheap experiments that go with our stories. An adult checked each one, and an adult joins in.</p></div></header>
+      <anvil-component type="RepeatingPanel" name="panel" prop:item_template="Adorable_Science.Items.TryRow" prop:role='["asn-lines"]'></anvil-component>
+      <div class="as-empty" anvil:name="empty_box">
+        <anvil-component type="Adorable_Science.Components.Mascot" name="mascot" prop:size="as-mascot-md"></anvil-component>
+        <h2 class="as-empty-title">The first experiment is being checked</h2>
+        <p>An adult tries every experiment before it shows up here.</p>
+        <div class="as-row as-center"><a class="as-btn as-btn-primary" href="#">Read a story meanwhile</a></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

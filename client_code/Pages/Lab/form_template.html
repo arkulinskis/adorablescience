@@ -6,11 +6,12 @@
           <p class="as-sub">Your lab bench: every article starts in the Petri dish and goes under the microscope before it's published.</p></div>
         <div class="as-row"><a class="as-btn as-btn-primary" href="#write">✍️ New article</a><a class="as-btn as-btn-soft" href="#me">Edit my profile</a></div>
       </header>
+      <section class="asn-form" anvil:name="questions_box"><h2>Readers asked you something</h2><anvil-component type="RepeatingPanel" name="question_panel" prop:item_template="Adorable_Science.Items.QuestionRow" prop:role='["asn-lines"]'></anvil-component></section>
       <div class="as-empty" anvil:name="empty_box">
         <anvil-component type="Adorable_Science.Components.Mascot" name="empty_mascot" prop:size="as-mascot-md"></anvil-component>
         <h2 class="as-empty-title">Your bench is spotless</h2>
         <p>Write your first article. Save it as a draft as often as you like, then submit it for review when it's ready.</p>
-        <div class="as-row as-center"><a class="as-btn as-btn-primary" href="#write">✍️ Start writing</a></div>
+        <div class="as-row as-center"><a class="as-btn as-btn-primary" href="#first">Write it step by step</a><a class="as-btn as-btn-soft" href="#write">Open the writing desk</a></div>
       </div>
       <div anvil:name="bench">
         <div class="as-tiles">

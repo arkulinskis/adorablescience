@@ -2,8 +2,10 @@
 import anvil.tables as tables
 from anvil.tables import app_tables
 
+from . import Corrections
+from . import Extras
 from . import lab_config as C
-from .Lab import Oops, api, card, clean, full_article, get_article_row, log, me, now, opt
+from .Lab import Oops, api, card, clean, full_article, get_article_row, log, me, now, opt, put_opt
 
 
 def _snapshot_checks(a):
@@ -18,11 +20,11 @@ def _snapshot_checks(a):
         who = "Missing: people, animals, cells, a model…? Ask the writer to fill in the study snapshot."
     needed = C.needs_caveat(key, a["evidence"])
     if not needed:
-        why = "Not needed for %s" % (subject["label"].lower() if subject else "this evidence level")
+        why = "Not needed for %s" % (str(subject["label"]).lower() if subject else "this evidence level")
     elif caveat:
         why = "🐴 " + caveat
     elif subject and subject["early"]:
-        why = "Missing: results in %s need a \"Hold your horses\" line" % subject["label"].lower()
+        why = "Missing: results in %s need a \"Hold your horses\" line" % str(subject["label"]).lower()
     else:
         why = "Missing: preprints and speculative stories need a \"Hold your horses\" line"
     return [
@@ -68,25 +70,38 @@ def get_review(no):
     a = get_article_row(no)
     d = full_article(a, me())
     d["checks"] = _checks(a, d["sources_list"])
+    d["fix"] = Corrections.pending_change(a)
+    d["fix_tags"] = opt(a, "fix_tags", None) or {}
+    d["extras_live"] = [C.EXTRA[r["kind"]]["label"] for r in Extras._rows(a) if r["live"] and r["kind"] in C.EXTRA]
     return d
 
 
 @api(admin=True)
-def decide(no, decision, note="", feature=False):
-    a = get_article_row(no)
-    note = clean(note, C.NOTE_MAX)
+def decide(no, decision, note="", feature=False, tags=None, fix_kind="", fix_note="", fix_show=True):
+    """tags = lab-report tags (C.FIX_TAGS) when it goes back; fix_* = the correction log line of an earlier story."""
+    return _decide(get_article_row(no), me(), decision, clean(note, C.NOTE_MAX), bool(feature),
+                   [t for t in (tags or []) if t in C.FIX_TAG], fix_kind, clean(fix_note, C.FIX_NOTE_MAX), bool(fix_show))
+
+
+@tables.in_transaction
+def _decide(a, director, decision, note, feature, tags, fix_kind, fix_note, fix_show):
     if a["status"] != "pending":
         raise Oops("This article isn't waiting for review any more (it's %s)."
                    % C.STATUSES.get(a["status"], ("unknown",))[0].lower())
     if decision == "approve":
-        a.update(status="published", published_at=now(), reviewer=me(), review_note=note,
-                 featured=bool(feature), updated=now())
+        published_at, kind = Corrections.on_approve(a, fix_kind, fix_note, fix_show)
+        a.update(status="published", published_at=published_at, reviewer=director, review_note=note,
+                 featured=feature, updated=now())
+        put_opt(a, fix_tags=None, help_open=False)
+        if kind and kind != "typo":
+            Extras.recheck_after_fix(a)
         log(a, "approved", note)
     elif decision == "send_back":
-        if len(note) < 5:
+        if len(note) < 5 and not tags:
             raise Oops("Tell the writer what to fix. A short note helps them get it published.")
-        a.update(status="rejected", reviewer=me(), review_note=note, featured=False, updated=now())
-        log(a, "sent_back", note)
+        a.update(status="rejected", reviewer=director, review_note=note, featured=False, updated=now())
+        put_opt(a, fix_tags={"tags": tags, "done": []} if tags else None)
+        log(a, "sent_back", note or ", ".join(C.FIX_TAG[t]["label"] for t in tags))
     else:
         raise Oops("Unknown decision.")
     return {"no": int(a["specimen_no"]), "status": a["status"]}
@@ -116,6 +131,14 @@ def unpublish(no, note=""):
         raise Oops("That article isn't published.")
     if len(note) < 5:
         raise Oops("Leave the writer a note explaining why it was taken down.")
-    a.update(status="rejected", review_note=note, featured=False, reviewer=me(), updated=now())
-    log(a, "unpublished", note)
+    _unpublish(a, me(), note)
     return {"no": int(a["specimen_no"]), "status": "rejected"}
+
+
+@tables.in_transaction
+def _unpublish(a, director, note):
+    if a["status"] != "published":
+        raise Oops("That article isn't published any more.")
+    Corrections.keep_live(a)
+    a.update(status="rejected", review_note=note, featured=False, reviewer=director, updated=now())
+    log(a, "unpublished", note)

@@ -1,0 +1,13 @@
+---
+custom_component: true
+help_text: Questions, answers and calls for help that wait for a Lab Director.
+toolbox_item:
+  group: Adorable Science
+  title: DeskQuestions
+---
+<div class="asn-form">
+  <section><h2>Readers' questions to check</h2><p class="as-muted" anvil:dom-node="none_new">None right now.</p><anvil-component type="RepeatingPanel" name="new_panel" prop:item_template="Adorable_Science.Items.QuestionRow" prop:role='["asn-lines"]'></anvil-component></section>
+  <section><h2 class="as-section">Answers to check</h2><p class="as-muted" anvil:dom-node="none_answered">None right now.</p><anvil-component type="RepeatingPanel" name="answered_panel" prop:item_template="Adorable_Science.Items.QuestionRow" prop:role='["asn-lines"]'></anvil-component></section>
+  <section><h2 class="as-section">Questions the lab itself should answer</h2><p class="as-muted" anvil:dom-node="none_mine">None right now. These are about the starter stories, or your own.</p><anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="Adorable_Science.Items.QuestionRow" prop:role='["asn-lines"]'></anvil-component></section>
+  <section><h2 class="as-section">Writers who asked for help</h2><p class="as-muted" anvil:dom-node="none_help">None right now.</p><anvil-component type="RepeatingPanel" name="help_panel" prop:item_template="Adorable_Science.Items.QuestionRow" prop:role='["asn-lines"]'></anvil-component></section>
+</div>

@@ -118,7 +118,7 @@ assert fine(call("get_me"))["pending_reviews"] == 1
 q = fine(call("review_queue"))
 assert [c["no"] for c in q] == [no]
 rv = fine(call("get_review", no))
-assert len(rv["checks"]) == 7 and rv["sources"] == 2 and rv["history"]
+assert len(rv["checks"]) == 9 and rv["sources"] == 2 and rv["history"]
 oops(call("decide", no, "send_back", "no"), "what to fix")
 fine(call("decide", no, "send_back", "Please link the original paper."))
 as_user(writer)
@@ -171,3 +171,4 @@ for table in ("sources", "boops", "lab_log", "articles", "users"):
 anvil.users.CURRENT[0] = None
 os.chdir(_tmp)
 runpy.run_path(str(PROJECT / "tests" / "test_starters.py"), run_name="__main__")
+runpy.run_path(str(PROJECT / "tests" / "test_newdawn.py"), run_name="__main__")

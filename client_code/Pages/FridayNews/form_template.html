@@ -1,0 +1,23 @@
+<anvil-form layout="Adorable_Science.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="as-page">
+      <div class="as-banner as-banner-published" anvil:dom-node="yes" hidden><span><b>You're on the list.</b> The next good story comes on Friday. Every email has a link to stop.</span></div>
+      <div anvil:dom-node="body"></div>
+      <div class="as-empty" anvil:name="empty_box">
+        <anvil-component type="Adorable_Science.Components.Mascot" name="mascot" prop:size="as-mascot-md"></anvil-component>
+        <h1 class="as-empty-title">The first Friday story is still in the oven</h1><p>Every Friday: one good story, one picture, one question. Until then, there is plenty to read.</p>
+        <div class="as-row as-center"><a class="as-btn as-btn-primary" href="#">Front page</a></div></div>
+      <section class="asn-form asn-noprint" anvil:name="join_box">
+        <h2 class="as-section">Get it by email</h2>
+        <p>One email a week, and nothing else. For people of 16 and older; everybody can read it here.</p>
+        <label class="as-field"><span class="as-field-label">Email</span><anvil-component type="TextBox" name="email_box" prop:type="email"></anvil-component></label>
+        <anvil-component type="CheckBox" name="agree_box" prop:role='["asn-check"]'></anvil-component>
+        <div class="asn-trap" aria-hidden="true"><anvil-component type="TextBox" name="trap_box"></anvil-component></div>
+        <div class="as-row"><anvil-component type="Button" name="join_button" prop:text="Send me the Friday story" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+      </section>
+      <p class="asn-lead" role="status" anvil:dom-node="done" hidden>Check your inbox: one press on the link there, and you're on the list.</p>
+      <section class="asn-noprint" anvil:name="older_box"><h2 class="as-section">Earlier Fridays</h2><p class="asn-links" anvil:dom-node="older"></p></section>
+      <p class="asn-links asn-noprint"><a href="/friday.xml" target="_blank" rel="noopener">Friday stories as an RSS feed</a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

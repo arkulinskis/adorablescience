@@ -21,8 +21,16 @@ class Lab(LabTemplate):
         me = state.me() or {}
         bits.text(self.dom_nodes["heading"], "Hi, %s %s" % (me.get("name", "scientist"), me.get("avatar", "")))
         self.group_panel.add_event_handler("x-reload", self._reload)
+        self.question_panel.add_event_handler("x-reload", self._questions)
+        self._questions()
         self.items = api.load("my_articles")
         self._draw()
+
+    def _questions(self, **event_args):
+        """Checked questions from readers that wait for my answer."""
+        items = [dict(x, mode="answer") for x in state.call("my_questions") or []]
+        self.question_panel.items = items
+        self.questions_box.visible = bool(items)
 
     def _draw(self):
         groups = {k: [c for c in self.items if c["status"] == k] for k in STATUSES}

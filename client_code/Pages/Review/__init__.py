@@ -3,7 +3,7 @@ from anvil.js import window
 
 from ._anvil_designer import ReviewTemplate
 from ... import api, bits, router, state
-from ...lab_config import NOTE_MAX, STATUSES
+from ...lab_config import FIX_KINDS, FIX_TAGS, NOTE_MAX, STATUSES
 
 DOI_LINE = "No retracted or flagged papers"
 
@@ -94,6 +94,25 @@ class Review(ReviewTemplate):
         self.closed_box.visible = not pending
         bits.text(self.dom_nodes["closed_status"], STATUSES.get(a["status"], ("?",))[0])
         state.maxlength(self.note_box, NOTE_MAX)
+        done = a["fix_tags"].get("done") or []
+        self.tags = [{"key": key, "label": label + (" (the writer says it's done)" if key in done else ""), "tip": tip, "on": False,
+                      "show_tip": False} for key, label, tip in FIX_TAGS]
+        self.tag_panel.items = self.tags
+        self._show_fix(a.get("fix"), a.get("extras_live") or [])
+
+    def _show_fix(self, fix, extras):
+        """An earlier published version exists: what differs, and the line for the correction log."""
+        on = bool(fix and fix["changes"])
+        self.fix_box.visible, self.fix_form.visible = on, on
+        if not on:
+            return
+        d = self.dom_nodes
+        d["fix_diff"].innerHTML = fix["html"]  # safe: escaped by the server (Pieces.diff_html)
+        self.fix_kind_box.items = [(label, key) for key, label, _ in FIX_KINDS]
+        self.fix_kind_box.selected_value = fix["kind"] or "update"
+        self.fix_note_box.text = fix["note"]
+        bits.show(d["fix_extras"], bool(extras))
+        bits.text(d["fix_extras"], "If this is more than a typo, these extras come back to you for a second look: %s." % ", ".join(extras))
 
     def _show_checks(self, checks):
         passed = sum(1 for c in checks if c["ok"] is True)
@@ -119,7 +138,8 @@ class Review(ReviewTemplate):
     def approve_button_click(self, **event_args):
         self.approve_button.enabled = False
         try:
-            r = state.call("decide", self.no, "approve", self.note_box.text or "", bool(self.feature_box.checked))
+            r = state.call("decide", self.no, "approve", self.note_box.text or "", bool(self.feature_box.checked), None,
+                           self.fix_kind_box.selected_value or "", self.fix_note_box.text or "", bool(self.fix_show_box.checked))
         finally:
             self.approve_button.enabled = True
         if r is not None:
@@ -128,9 +148,10 @@ class Review(ReviewTemplate):
     @handle("send_back_button", "click")
     def send_back_button_click(self, **event_args):
         note = (self.note_box.text or "").strip()
-        if len(note) < 5:
-            state.toast("Add a note telling the writer what to fix. 🙏", "error")
+        tags = [t["key"] for t in self.tags if t["on"]]
+        if len(note) < 5 and not tags:
+            state.toast("Tick what's missing, or add a note telling the writer what to fix. 🙏", "error")
             self.note_box.focus()
             return
-        if state.call("decide", self.no, "send_back", note) is not None:
+        if state.call("decide", self.no, "send_back", note, False, tags) is not None:
             self._decided("Sent back with your notes 🧪")

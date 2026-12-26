@@ -1,0 +1,26 @@
+---
+custom_component: true
+help_text: |-
+  Ask the writer: the answered questions of a story and the form to ask one. show(article). Guests can ask. Named
+  "Ask the scientist" only when the writer said they did the study (the server decides, Questions.heading).
+toolbox_item:
+  group: Adorable Science
+  title: Ask the writer
+---
+<details class="asn-more asn-last" id="asn-ask">
+  <summary><span anvil:dom-node="heading">Ask the writer</span> <b anvil:dom-node="count"></b></summary>
+  <div class="asn-in">
+    <div anvil:dom-node="answers"></div>
+    <div anvil:name="form_box" class="asn-ask">
+      <p anvil:dom-node="hint"></p>
+      <label class="as-field"><span class="as-field-label">Your question</span>
+        <anvil-component type="TextArea" name="text_box" prop:height="80" prop:placeholder="What would you like to know?"></anvil-component></label>
+      <label class="as-field"><span class="as-field-label">First name or nickname (you can leave it empty)</span>
+        <anvil-component type="TextBox" name="name_box"></anvil-component></label>
+      <div class="asn-trap" aria-hidden="true"><anvil-component type="TextBox" name="trap_box"></anvil-component></div>
+      <anvil-component type="Button" name="ask_button" prop:text="Send my question" prop:role='["btn", "btn-primary"]'></anvil-component>
+      <p class="asn-quiet">A Lab Director reads it first. Leave out full names, addresses and phone numbers.</p>
+    </div>
+    <p class="asn-lead" role="status" anvil:dom-node="done" hidden>Thank you! When the writer has answered, you'll find it here.</p>
+  </div>
+</details>

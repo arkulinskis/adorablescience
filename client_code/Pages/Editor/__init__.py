@@ -5,8 +5,9 @@ from anvil.js import window
 from ._anvil_designer import EditorTemplate
 from ... import api, bits, router, state
 from ...Dialogs.NoSources import NoSources
-from ...lab_config import (BODY_MAX, CATEGORIES, CAVEAT_MAX, COVERS, DEK_MAX, EVIDENCE, SIZE_MAX, SOURCES_MAX,
-                           STATUSES, STUDY_SUBJECTS, TITLE_MAX, cited_numbers, needs_caveat)
+from ...lab_config import (BODY_MAX, CATEGORIES, CAVEAT_MAX, CHANGE_MAX, COVERS, DEK_MAX, EVIDENCE, FIX_KINDS, FIX_NOTE_MAX,
+                           FIX_TAG, HELP_MAX, REPLICATIONS, SIZE_MAX, SOURCES_MAX,
+                           STATUSES, STUDY_SUBJECTS, TITLE_MAX, cited_numbers, needs_caveat, sureness)
 
 BLANK_SOURCE = {"url": "", "title": "", "publisher": "", "kind": "journal"}
 
@@ -56,6 +57,14 @@ class Editor(EditorTemplate):
         state.maxlength(self.caveat_box, CAVEAT_MAX)
         state.maxlength(self.find_box, 200)
         state.set_control_attr(self.find_box, "aria-label", "Words to find the original study")
+        self.again_box.items = [(label, key) for key, label, _ in REPLICATIONS]
+        self.fix_kind_box.items = [(label, key) for key, label, _ in FIX_KINDS]
+        state.maxlength(self.minds_box, CHANGE_MAX)
+        state.maxlength(self.fix_note_box, FIX_NOTE_MAX)
+        state.maxlength(self.help_text, HELP_MAX)
+        self.tags: list = []
+        self.fix = None
+        self.help_open, self.help_note = False, ""
         self.picks: list = []
         self.study_panel.add_event_handler("x-use", self._use_study)
         state.set_control_attr(self.body_box, "aria-label", "Article text")
@@ -75,6 +84,17 @@ class Editor(EditorTemplate):
             self.sources = d["sources"] or [dict(BLANK_SOURCE)]
             self.subject_box.selected_value = d.get("study_subject") or None
             self.size_box.text, self.caveat_box.text = d.get("study_size") or "", d.get("caveat") or ""
+            self.again_box.selected_value, self.minds_box.text = d.get("replication") or None, d.get("change_minds") or ""
+            self.mine_box.checked = bool(d.get("did_study"))
+            self.fix = d.get("fix")
+            self.help_open, self.help_note = bool(d.get("help_open")), d.get("help_note") or ""
+            report = d.get("fix_tags") or {}
+            self.tags = [dict(FIX_TAG[t], on=t in (report.get("done") or []), show_tip=True) for t in report.get("tags") or [] if t in FIX_TAG]
+            if self.fix:
+                self.fix_kind_box.selected_value, self.fix_note_box.text = self.fix["kind"] or None, self.fix["note"]
+                bits.text(self.dom_nodes["fix_date"], self.fix["date"])
+            elif self.status == "published":
+                bits.text(self.dom_nodes["fix_date"], d["date"])
         self.page_title = "Editing #%03d" % self.no if self.no else "Write a discovery"
         self._draw()
 
@@ -90,6 +110,13 @@ class Editor(EditorTemplate):
         bits.text(d["note_text"], self.review_note)
         self.submit_button.text = ("🔬 Resubmit for review" if self.status in ("rejected", "published")
                                    else "🔬 Submit for review")
+        self.tags_box.visible = bool(self.tags)
+        self.tag_panel.items = self.tags
+        self.fix_box.visible = bool(self.fix) or self.status == "published"
+        self.help_box.visible = bool(self.no) and self.status in ("draft", "rejected")
+        self.help_form.visible = not self.help_open
+        bits.text(d["help_state"], "You asked: %s A Lab Director will write back here." % self.help_note if self.help_open
+                  else "A Lab Director can read your draft and give you a hand. Nobody else sees it.")
         self._counts()
         self._draw_sources()
         self._draw_covers()
@@ -105,6 +132,8 @@ class Editor(EditorTemplate):
         """Animals, cells, models, preprints and speculation: nudge for a "Hold your horses" line until there is one."""
         need = needs_caveat(self.subject_box.selected_value, self.ev_box.selected_value)
         bits.show(self.dom_nodes["caveat_hint"], need and not (self.caveat_box.text or "").strip())
+        s = sureness(self.subject_box.selected_value, self.ev_box.selected_value, self.size_box.text, self.again_box.selected_value)
+        bits.text(self.dom_nodes["sure_line"], "Readers will see: How sure are we? %s." % s["label"] if s else "")
 
     def _draw_sources(self):
         for i, s in enumerate(self.sources):
@@ -143,6 +172,17 @@ class Editor(EditorTemplate):
     @handle("subject_box", "change")
     def subject_box_change(self, **event_args):
         self._caveat_hint()
+
+    @handle("again_box", "change")
+    def again_box_change(self, **event_args):
+        self._caveat_hint()
+
+    @handle("help_button", "click")
+    def help_button_click(self, **event_args):
+        if state.call("ask_for_help", self.no, self.help_text.text or "") is not None:
+            self.help_open, self.help_note = True, self.help_text.text or ""
+            state.toast("Asked. Save your latest changes too, so they read the newest version.", "ok")
+            self._draw()
 
     @handle("ev_box", "change")
     def ev_box_change(self, **event_args):
@@ -309,7 +349,10 @@ class Editor(EditorTemplate):
         return {"title": self.title_box.text or "", "dek": self.dek_box.text or "", "body": self.body_box.text or "",
                 "category": self.cat_box.selected_value or "", "evidence": self.ev_box.selected_value or "",
                 "cover": self.cover, "study_subject": self.subject_box.selected_value or "",
-                "study_size": self.size_box.text or "", "caveat": self.caveat_box.text or ""}
+                "study_size": self.size_box.text or "", "caveat": self.caveat_box.text or "",
+                "replication": self.again_box.selected_value or "", "change_minds": self.minds_box.text or "",
+                "did_study": bool(self.mine_box.checked), "fixed": [t["key"] for t in self.tags if t["on"]],
+                "fix_kind": self.fix_kind_box.selected_value or "", "fix_note": self.fix_note_box.text or ""}
 
     @handle("save_button", "click")
     def save_button_click(self, **event_args):

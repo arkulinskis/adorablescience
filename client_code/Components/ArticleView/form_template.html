@@ -21,9 +21,16 @@ toolbox_item:
       <span anvil:dom-node="src_none"></span>
     </div>
     <p class="as-snap" anvil:dom-node="snap" hidden><span anvil:dom-node="snap_who"></span><span anvil:dom-node="snap_size"></span><span anvil:dom-node="snap_ev"></span></p>
+    <div anvil:dom-node="links"></div>
+  </div>
+  <div anvil:dom-node="toy_box" hidden>
+    <div class="asn-toy" anvil:dom-node="toy"></div>
+    <div class="asn-acts"><button type="button" class="asn-act" anvil:dom-node="toy_button" anvil:on-dom:click="self.toy_click"></button></div>
+    <p class="asn-found" role="status" anvil:dom-node="toy_line"></p>
   </div>
   <aside class="as-horses" anvil:dom-node="horses" aria-label="Hold your horses" hidden><b class="as-horses-tag">🐴 Hold your horses</b><span anvil:dom-node="horses_text"></span></aside>
   <div class="as-prose" anvil:dom-node="prose"></div>
+  <div class="asn-stack" anvil:dom-node="more"></div>
   <section class="as-refs" anvil:dom-node="refs">
     <div class="as-row"><h2 class="as-refs-title" anvil:dom-node="refs_title">📚 Sources</h2><span class="as-srcbadge as-srcbadge-gold" anvil:dom-node="gold">😻 Peer-purr-viewed</span></div>
     <div class="as-refs-list" role="list">

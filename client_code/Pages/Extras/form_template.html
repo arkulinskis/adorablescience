@@ -1,0 +1,43 @@
+<anvil-form layout="Adorable_Science.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="as-page">
+      <div class="as-crumbs"><a anvil:dom-node="back" href="#lab"></a><a class="as-linkish" anvil:dom-node="story" href="#"></a></div>
+      <header class="as-pagehead"><div><h1 anvil:dom-node="heading">Extras</h1><p class="as-sub" anvil:dom-node="sub"></p></div></header>
+      <div class="as-reviewnote" anvil:dom-node="note_box" hidden><b>What to change:</b> <span anvil:dom-node="note"></span></div>
+
+      <div anvil:name="list_box"><anvil-component type="RepeatingPanel" name="kind_panel" prop:item_template="Adorable_Science.Items.ExtraRow" prop:role='["asn-lines"]'></anvil-component></div>
+
+      <div class="asn-form" anvil:name="form_box">
+        <div anvil:name="sure_box">
+          <label class="as-field"><span class="as-field-label">How many were studied?</span><anvil-component type="TextBox" name="size_box" prop:placeholder="e.g. 40 mice · 1,200 people"></anvil-component></label><label class="as-field"><span class="as-field-label">Has anybody checked it again?</span><anvil-component type="DropDown" name="again_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label><label class="as-field"><span class="as-field-label">What would change your mind?</span><small class="asn-quiet">One sentence: which new result would make you say we got this wrong?</small><anvil-component type="TextArea" name="minds_box" prop:height="100"></anvil-component></label>
+          <p class="asn-lead" role="status" anvil:dom-node="sure_line"></p>
+        </div>
+        <div anvil:name="words_box">
+          <p>Write each word exactly as it stands in your story. Explain it the way you'd tell a friend of ten.</p>
+          <anvil-component type="RepeatingPanel" name="word_panel" prop:item_template="Adorable_Science.Items.PairRow" prop:role='["contents"]'></anvil-component>
+          <div class="as-row"><anvil-component type="Button" name="add_word_button" prop:text="Add a word" prop:role='["btn", "btn-sm"]'></anvil-component></div>
+          <div anvil:name="suggest_box"><h2 class="as-section">From our glossary, and in your story</h2><anvil-component type="RepeatingPanel" name="suggest_panel" prop:item_template="Adorable_Science.Items.WordSuggest" prop:role='["asn-lines"]'></anvil-component></div>
+        </div>
+        <div anvil:name="class_box">
+          <p>Same facts as your story, nothing new. Short sentences for the easier one, about 100 to 150 words each.</p>
+          <label class="as-field"><span class="as-field-label">Easier</span><anvil-component type="TextArea" name="easy_box" prop:height="190"></anvil-component></label><label class="as-field"><span class="as-field-label">Middle school</span><anvil-component type="TextArea" name="standard_box" prop:height="220"></anvil-component></label>
+          <h2 class="as-section">Five questions, with answers for the teacher</h2>
+          <anvil-component type="RepeatingPanel" name="qa_panel" prop:item_template="Adorable_Science.Items.PairRow" prop:role='["contents"]'></anvil-component>
+          <label class="as-field"><span class="as-field-label">One activity: its title</span><anvil-component type="TextBox" name="act_title_box"></anvil-component></label><label class="as-field"><span class="as-field-label">What the class does</span><small class="asn-quiet">No heat, no chemicals beyond the kitchen, nothing that bothers an animal.</small><anvil-component type="TextArea" name="act_text_box" prop:height="120"></anvil-component></label>
+        </div>
+        <div anvil:name="listen_box">
+          <label class="as-field"><span class="as-field-label">What you will read</span><small class="asn-quiet">About 250 words is two minutes. People who can't hear it read along.</small><anvil-component type="TextArea" name="listen_text_box" prop:height="240"></anvil-component></label>
+          <div class="as-row"><anvil-component type="Button" name="record_button" prop:text="Record" prop:role='["btn", "btn-primary"]'></anvil-component><span class="asn-state" role="status" anvil:dom-node="rec_state"></span></div>
+          <p><audio controls anvil:dom-node="player" hidden></audio></p>
+          <p class="asn-quiet">The microphone is on only while you record. Your recording goes to a Lab Director first, and only an approved one can be heard on the page.</p>
+        </div>
+        <div anvil:name="try_box">
+          <label class="as-field"><span class="as-field-label">Name of the experiment</span><anvil-component type="TextBox" name="try_title_box"></anvil-component></label><div class="asn-pair"><label class="as-field"><span class="as-field-label">Age</span><anvil-component type="DropDown" name="age_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label><label class="as-field"><span class="as-field-label">Minutes</span><anvil-component type="TextBox" name="minutes_box" prop:type="number"></anvil-component></label></div>
+          <label class="as-field"><span class="as-field-label">You need (one thing per line)</span><anvil-component type="TextArea" name="materials_box" prop:height="110"></anvil-component></label><label class="as-field"><span class="as-field-label">Steps (one per line)</span><anvil-component type="TextArea" name="steps_box" prop:height="150"></anvil-component></label><label class="as-field"><span class="as-field-label">What to look for</span><anvil-component type="TextBox" name="look_box"></anvil-component></label><label class="as-field"><span class="as-field-label">Why does it work?</span><anvil-component type="TextArea" name="why_box" prop:height="80"></anvil-component></label><label class="as-field"><span class="as-field-label">Careful: what can go wrong?</span><small class="asn-quiet">Nothing hotter than warm water, no chemicals beyond the kitchen, no small parts for the very young, no animals disturbed.</small><anvil-component type="TextArea" name="warnings_box" prop:height="80"></anvil-component></label><label class="as-field"><span class="as-field-label">A trustworthy page it comes from: its name</span><anvil-component type="TextBox" name="src_title_box"></anvil-component></label><label class="as-field"><span class="as-field-label">Its link</span><anvil-component type="TextBox" name="src_url_box" prop:type="url" prop:placeholder="https://"></anvil-component></label>
+          <p class="asn-quiet">A named adult has to check it before anybody sees it.</p>
+        </div>
+        <div class="as-row"><anvil-component type="Button" name="send_button" prop:text="Send to a Lab Director" prop:role='["btn", "btn-primary"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save for later" prop:role='["btn", "btn-soft"]'></anvil-component><anvil-component type="Button" name="down_button" prop:text="Take it off the page" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

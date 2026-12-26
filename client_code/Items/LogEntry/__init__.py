@@ -11,6 +11,13 @@ LOG_LABELS = {
     "unpublished": "🛑 Taken off the front page",
     "featured": "⭐ Featured on the front page",
     "unfeatured": "☆ No longer featured",
+    "help": "🙋 Asked a Lab Director for help",
+    "helped": "💬 A Lab Director answered",
+    "extra_in": "📤 Extra sent for review",
+    "extra_ok": "🚀 Extra approved",
+    "extra_back": "🧪 Extra sent back",
+    "extra_out": "🛑 Extra taken off the page",
+    "answered": "💬 Answered a reader's question",
 }
 
 

@@ -72,7 +72,7 @@ def share(title, text_, url):
     """Share with the phone's share sheet when there is one (True), else copy the link (False). None = it failed."""
     from anvil.js import window
     nav = window.navigator
-    coarse = bool(window.matchMedia("(pointer: coarse)").matches)
+    coarse = bool(getattr(window.matchMedia("(pointer: coarse)"), "matches", False))
     if coarse and window.Reflect.has(nav, "share"):
         try:
             nav.share({"title": title, "text": text_, "url": url})

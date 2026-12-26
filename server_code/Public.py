@@ -4,6 +4,11 @@
 #   /a/<no>[/<slug>]        a published story. Anything else (draft, pending, taken down, unknown) gets a friendly 404
 #                           that never names the article. A wrong slug redirects (301) to the right one.
 #   /w/<uid>                a writer's public portfolio, once they have a published story (else 404). Never emails.
+#   /class/<no>             the printable class version: two reading levels and a teacher's page (approved ones only)
+#   /friday[?day=]          Friday good news: one story, one picture, one question
+#   /friday.xml             the same as RSS
+#   /friday-stop?t=         stops the Friday email (one press, no sign-in)
+#   /voice/<no>             a writer's approved recording, in pieces (byte ranges), so it can be sought in Safari
 #   /feed.xml               RSS 2.0: the latest 30 published stories, full text (RSS readers, RSS-to-email newsletters)
 #   /sitemap-articles.xml   every /a/ and /w/ address, for search engines
 #
@@ -11,6 +16,7 @@
 # full_article (that one reads the viewer). Cached for 5 minutes by browsers and proxies.
 import html
 import json
+import re
 from datetime import datetime, timezone
 from email.utils import format_datetime
 
@@ -20,6 +26,11 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import lab_config as C
+from . import Corrections
+from . import Extras
+from . import Friday
+from . import Pieces
+from . import Questions
 from . import Render
 from . import seo_routes
 from .Accounts import _badges, _published_by, _stats
@@ -51,7 +62,7 @@ def _rfc822(d):
 
 
 def _ld(data):
-    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
 
 def article_path(c):
@@ -165,7 +176,7 @@ def _frame(title, desc, canonical, body, head="", robots="index, follow, max-ima
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <script>%(theme)s</script>
-<style>%(css)s</style></head>
+<link rel="stylesheet" href="/_/theme/asn.css?v=1"><style>%(css)s</style><script src="/_/theme/asn.js?v=1" defer></script></head>
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><img src="/_/theme/favicon.svg" alt="" width="36" height="36"><span>Adorable<b>Science</b></span></a>
@@ -296,6 +307,14 @@ def article_page(no, slug=None):
                 'sources.</b> Read it with a skeptical squint, and look for the original research before sharing.</p></section>')
     horses = ('<aside class="horses" aria-label="Hold your horses"><b>🐴 HOLD YOUR HORSES</b>%s</aside>' % e(caveat)
               if caveat else "")
+    sure = C.sureness(opt(a, "study_subject"), a["evidence"], size, opt(a, "replication"))
+    extras, log, ask = Extras.for_readers(a), Corrections.log_of(a), Questions.for_readers(a)
+    answers = Pieces.answers_html(ask)
+    pieces = "".join([
+        Pieces.listen_html(extras.get("listen")), Pieces.try_html(extras.get("try")),
+        Pieces.sure_html(sure, opt(a, "change_minds")),
+        '<details class="asn-more" id="asn-ask"><summary>%s <b>%d answered</b></summary><div class="asn-in">%s</div></details>'
+        % (ask["heading"], len(ask["items"]), answers) if answers else "", Pieces.corrections_html(log)])
     more = [card(r) for r in _published_by(a["author"]) if r.get_id() != a.get_id()][:3] if a["author"] is not None else []
     more_html = ('<h2 class="section">More from %s %s</h2><div class="cards">%s</div>'
                  % (author["avatar"], name, "".join(_card_html(m) for m in more))) if more else ""
@@ -306,17 +325,19 @@ def article_page(no, slug=None):
 <p class="dek">%(dek)s</p>
 <div class="by"><span class="av" aria-hidden="true">%(avatar)s</span><span>By %(byline)s</span><span>· %(date)s · %(minutes)d min read</span>
 <span class="chip chip-ok">%(reviewed)s</span></div>
-%(snap)s
+%(snap)s%(links)s
 </header>
 <div class="body">%(horses)s<div class="prose">%(prose)s</div></div>
-%(refs)s
+%(pieces)s%(refs)s
 </article>
 <div class="cta"><a class="btn btn-primary" href="/#article/%(no)d">🐾 Boop it in the lab</a><a class="btn btn-soft" href="/#write">✍️ Write your own discovery</a>%(writer)s</div>
 %(more)s""" % {
         "tone": tone, "chips": "".join(chips), "cover": e(c["cover"]), "title": e(c["title"]), "dek": e(c["dek"]),
         "avatar": e(author["avatar"]), "byline": byline, "date": e(c["date"]), "minutes": c["minutes"],
         "reviewed": reviewed, "snap": _snapshot_strip(c, size), "horses": horses,
-        "prose": Render.markdown(a["body"] or "", sources), "refs": refs, "no": c["no"],
+        "links": Pieces.links_html(c["no"], extras, sure, log, ask),
+        "pieces": '<div class="asn-stack">%s</div>' % pieces if pieces else "",
+        "prose": Render.markdown(a["body"] or "", sources, Render.words_of(a)), "refs": refs, "no": c["no"],
         "writer": ('<a class="btn" href="%s">%s See %s\'s portfolio</a>' % (e(writer_url), e(author["avatar"]), name))
         if writer_url else "", "more": more_html}
     desc = c["dek"] or c["title"]
@@ -329,6 +350,9 @@ def article_page(no, slug=None):
           "publisher": {"@type": "Organization", "name": "Adorable Science", "url": o + "/",
                         "logo": {"@type": "ImageObject", "url": o + "/_/theme/favicon.png"}},
           "citation": [{"@type": "CreativeWork", "name": s["title"], "url": s["url"]} for s in sources]}
+    fixed = [x for x in log if x["kind"] == "correction"]
+    if fixed:
+        ld["correction"] = [{"@type": "CorrectionComment", "text": x["note"], "datePublished": x["iso"]} for x in fixed]
     head = "\n".join([
         _share_tags("article", c["title"], desc, url),
         '<meta property="article:published_time" content="%s">' % _iso(a["published_at"]),
@@ -476,6 +500,106 @@ def sitemap_articles_xml():
             + "\n".join(rows) + "\n</urlset>\n")
 
 
+# ------------------------------------------------------------------------------------------------ class sheet, Friday
+def class_page(no, level=""):
+    a = _published(no)
+    live = Extras.live_data(a, "class") if a is not None else None
+    if live is None:
+        return 404, not_found_page()
+    c = card(a)
+    url = origin() + article_path(c)
+    d = dict(c, words=(Extras.live_data(a, "words") or {}).get("items") or [])
+    d["class"] = Extras.class_view(live)
+    shown = level if level in ("easy", "standard", "teacher") else "all"
+    links = "".join('<a class="btn btn-sm%s" href="/class/%d%s">%s</a>' % (" btn-soft" if k == shown else "", c["no"], "" if k == "all" else "?level=" + k, label)
+                    for k, label in (("all", "Everything"), ("easy", "Easier sheet"), ("standard", "Middle school sheet"), ("teacher", "Teacher's page")))
+    body = ('<nav class="cta asn-noprint" aria-label="Choose a sheet">%s<button class="btn btn-sm btn-primary" type="button" data-asn-print>Print</button></nav>'
+            '<div class="asn-sheets" data-show="%s">%s</div><p class="cta asn-noprint"><a class="btn" href="%s">Read the full story</a></p>'
+            % (links, shown, Pieces.sheet_html(d, url), e(article_path(c))))
+    title = "Class version: %s" % c["title"]
+    desc = "Two reading levels, five questions with answers and an activity. Free to print and copy for your class."
+    return 200, _frame(title + " · Adorable Science", desc, "%s/class/%d" % (origin(), c["no"]), body,
+                       _share_tags("article", title, desc, "%s/class/%d" % (origin(), c["no"])))
+
+
+def friday_page(day=None):
+    rows = Friday.issues()
+    r = next((x for x in rows if x["day"] == day), None) if day else (rows[0] if rows else None)
+    if r is None:
+        if day:
+            return 404, not_found_page()
+        return 200, _frame("Friday good news · Adorable Science", "One good science story every Friday.", origin() + "/friday",
+                           '<section class="sheet lost"><h1>The first Friday story is still in the oven</h1><p>Until then, there is '
+                           'plenty to read.</p><p class="cta" style="justify-content:center"><a class="btn btn-primary" href="/">Front page</a></p></section>',
+                           robots="noindex")
+    i = Friday._issue(r)
+    c = i["article"]
+    url = "%s/friday?day=%s" % (origin(), i["day"])
+    older = "".join('<li><a href="/friday?day=%s">%s</a> %s</li>' % (e(x["day"]), e(x["article"]["title"]), e(Friday.nice_day(x["day"])))
+                    for x in rows if x["day"] != r["day"])[:4000]
+    body = Pieces.friday_html(i, article_path(c), url) + (
+        '<section class="asn-noprint"><h2 class="section">Earlier Fridays</h2><ul>%s</ul></section>' % older if older else "")
+    title = "Friday good news: %s" % c["title"]
+    return 200, _frame(title + " · Adorable Science", i["intro"] or c["dek"], url, body,
+                       _share_tags("article", title, i["intro"] or c["dek"], url)
+                       + '\n<link rel="alternate" type="application/rss+xml" title="Friday good news" href="%s/friday.xml">' % e(origin()))
+
+
+def friday_xml():
+    o = origin()
+    rows = Friday.issues()[:FEED_SIZE]
+    items = []
+    for r in rows:
+        i = Friday._issue(r)
+        url = "%s/friday?day=%s" % (o, i["day"])
+        story = o + article_path(i["article"])
+        text = "<p>%s</p><h2><a href=\"%s\">%s %s</a></h2><p>%s</p>%s<p><b>Fact or fluff?</b> %s</p><p><a href=\"%s\">See the answer</a></p>" % (
+            e(i["intro"]), e(story), e(i["article"]["cover"]), e(i["article"]["title"]), e(i["article"]["dek"]),
+            "<p><b>Hold your horses:</b> %s</p>" % e(i["caveat"]) if i["caveat"] else "", e(i["question"]), e(url))
+        items.append("<item><title>%s</title><link>%s</link><guid isPermaLink=\"true\">%s</guid><pubDate>%s</pubDate><description>%s</description></item>"
+                     % (e(i["article"]["title"]), e(url), e(url), _rfc822(datetime.fromisoformat(i["day"]).replace(tzinfo=timezone.utc)), _cdata(text)))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            '<title>Adorable Science: Friday good news</title><link>%s/friday</link><description>One good, well-sourced science story every Friday.</description>'
+            '<language>en</language><atom:link href="%s/friday.xml" rel="self" type="application/rss+xml"/>%s</channel></rss>\n'
+            % (e(o), e(o), "\n".join(items)))
+
+
+def friday_stop_page(token):
+    """The link in every Friday email. GET shows one button, POST stops: some mail programs open every link by themselves."""
+    body = ('<section class="sheet lost"><h1>Stop the Friday email?</h1><p>One press and you\'re off the list. The Friday page stays open to '
+            'everybody.</p><form method="post" action="/friday-stop?t=%s"><button class="btn btn-primary" type="submit">Yes, stop the emails</button></form></section>' % e(token))
+    return _frame("Stop the Friday email · Adorable Science", "Stop the Friday email.", "", body, robots="noindex")
+
+
+def voice(no):
+    """A published story's approved recording: 200, or 206 for the piece the player asks for."""
+    a = _published(no)
+    row = Extras._row(a, "listen") if a is not None else None
+    media = row["live_audio"] if row is not None and row["live"] else None
+    if media is None:
+        return anvil.server.HttpResponse(404, "Not found")
+    data = media.get_bytes()
+    ctype = Extras.sniff_audio(data) or "application/octet-stream"
+    head = {"Accept-Ranges": "bytes", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff"}
+    want = _range(anvil.server.request.headers, len(data))
+    if want is None:
+        return anvil.server.HttpResponse(200, anvil.BlobMedia(ctype, data), headers=head)
+    first, last = want
+    head["Content-Range"] = "bytes %d-%d/%d" % (first, last, len(data))
+    return anvil.server.HttpResponse(206, anvil.BlobMedia(ctype, data[first:last + 1]), headers=head)
+
+
+def _range(headers, size):
+    m = re.match(r"^bytes=(\d*)-(\d*)$", (headers.get("range") or headers.get("Range") or "").strip()) if headers else None
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    if m.group(1):
+        first, last = int(m.group(1)), min(int(m.group(2) or size - 1), size - 1)
+    else:
+        first, last = max(0, size - int(m.group(2))), size - 1
+    return (first, last) if first <= last else None
+
+
 # ------------------------------------------------------------------------------------------------ routes
 def _respond(status, content, ctype="text/html; charset=utf-8"):
     if status in (301, 302):
@@ -497,6 +621,30 @@ if ROUTE:  # the Python 3.10+ server runtimes have it (this app runs python314)
     @ROUTE("/w/:uid")
     def public_writer(uid, **params):
         return _respond(*writer_page(uid))
+
+    @ROUTE("/class/:no")
+    def public_class(no, level="", **params):
+        return _respond(*class_page(no, level))
+
+    @ROUTE("/friday")
+    def public_friday(day=None, **params):
+        return _respond(*friday_page(day))
+
+    @ROUTE("/friday.xml")
+    def public_friday_feed(**params):
+        return _respond(200, friday_xml(), "application/rss+xml; charset=utf-8")
+
+    @ROUTE("/friday-stop", methods=["GET", "POST"])
+    def public_friday_stop(t="", **params):
+        if anvil.server.request.method == "POST":
+            Friday.stop(t)
+            return _respond(200, _frame("Done · Adorable Science", "You're off the list.", "", '<section class="sheet lost"><h1>Done. No more emails.</h1>'
+                            '<p>Thank you for reading along.</p><p class="cta" style="justify-content:center"><a class="btn" href="/">Front page</a></p></section>', robots="noindex"))
+        return _respond(200, friday_stop_page(t))
+
+    @ROUTE("/voice/:no")
+    def public_voice(no, **params):
+        return voice(no)
 
     @ROUTE("/feed.xml")
     def public_feed(**params):

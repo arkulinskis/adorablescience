@@ -3,6 +3,7 @@
 # Every study was checked against its DOI record (Crossref) on 2026-11-03; keep claims to what the papers report.
 # subject = the study snapshot's "who was studied", from each article's own text (all five study animals); no
 # sample sizes or caveats are filled in, because the texts don't state them.
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from .Lab import api, Oops, me, now, log, next_specimen_no, put_opt, _rand_uid
@@ -137,6 +138,14 @@ def ensure_starters():
     """The user asked for the starters to go live without a click (Nov 3 2026): the first front-page visit to an empty
     lab publishes them, once. Once the team account exists this never runs again, even if they're all taken down."""
     if len(app_tables.articles.search(status="published")) or app_tables.users.get(email=TEAM_EMAIL) is not None:
+        return 0
+    return _publish_once()
+
+
+@tables.in_transaction
+def _publish_once():
+    """Two first visitors at the same moment must not load them twice."""
+    if app_tables.users.get(email=TEAM_EMAIL) is not None:
         return 0
     return _publish(None)
 

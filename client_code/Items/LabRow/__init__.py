@@ -26,6 +26,7 @@ class LabRow(LabRowTemplate):
         bits.text(d["note_text"], note)
         bits.show(d["edit_link"], st != "pending")
         d["edit_link"].setAttribute("href", "#write/%d" % c["no"])
+        d["extras_link"].setAttribute("href", "#extras/%d" % c["no"])
         d["view_link"].setAttribute("href", "#article/%d" % c["no"])
         self.withdraw_button.visible = st == "pending"
         self.delete_button.visible = st in ("draft", "rejected")

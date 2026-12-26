@@ -1,24 +1,24 @@
 <anvil-form layout="Adorable_Science.Layouts.Shell">
   <anvil-block slot="content">
     <div class="as-page">
-      <section class="as-hero" anvil:name="hero">
-        <div class="as-hero-copy">
+      <section class="asn-hero" anvil:name="hero">
+        <div class="asn-hero-copy">
           <h1>The cutest corner of <span class="as-squiggle">serious science</span>.</h1>
-          <p>Peer-purr-viewed news: real discoveries, explained with warmth by our community of writers. Every story is
-          checked by a Lab Director before it's published, and every claim links its sources.</p>
+          <p>True stories about real discoveries, told warmly and linked to the studies. Go on, poke the specimens.</p>
           <div class="as-row">
-            <a class="as-btn as-btn-primary" href="#join/write" anvil:dom-node="write_link">✍️ Write a discovery</a>
-            <a class="as-btn as-btn-soft" href="#writers">🧑‍🔬 Meet the writers</a>
+            <a class="as-btn as-btn-primary" href="#join/first" anvil:dom-node="write_link">Write your first story</a>
+            <a class="as-btn as-btn-ghost" href="#writers">Meet the writers</a>
           </div>
-          <div class="as-hero-stats">
-            <span><b anvil:dom-node="stat_articles">0</b> discoveries</span>
-            <span><b anvil:dom-node="stat_writers">0</b> writers</span>
-            <span><b anvil:dom-node="stat_sources">0</b> sources cited</span>
-          </div>
+          <p class="asn-tally"><b anvil:dom-node="stat_articles">0</b> discoveries by <b anvil:dom-node="stat_writers">0</b> writers, with <b anvil:dom-node="stat_sources">0</b> linked sources. A Lab Director checks each one.</p>
         </div>
-        <div class="as-hero-art">
-          <anvil-component type="Adorable_Science.Components.Mascot" name="hero_mascot" prop:size="as-mascot-hero"></anvil-component>
-          <div class="as-hero-bubble">Hi! I'm Bea. I only believe things with citations. 📎</div>
+        <div class="asn-bench">
+          <div anvil:dom-node="bench"><img class="nd-still asn-still" src="_/theme/asn-bench.webp" alt="A lab bench with a wombat on a slope, a water bear under a magnifying glass, a bumblebee with a wooden ball, and Bea the Beaker"></div>
+          <div class="asn-acts" role="group" aria-label="Try a specimen">
+            <button type="button" class="asn-act" data-act="wombat" anvil:dom-node="act_wombat" anvil:on-dom:click="self.act_click">Nudge the wombat</button>
+            <button type="button" class="asn-act" data-act="bear" anvil:dom-node="act_bear" anvil:on-dom:click="self.act_click">Dry out the water bear</button>
+            <button type="button" class="asn-act" data-act="bee" anvil:dom-node="act_bee" anvil:on-dom:click="self.act_click">Let the bee play</button>
+          </div>
+          <p class="asn-found" role="status"><span anvil:dom-node="found">Tap a specimen to see what the scientists saw. (Cute, and not to scale.)</span> <a anvil:dom-node="found_link" href="#" hidden>Read the story</a></p>
         </div>
       </section>
 
@@ -42,12 +42,12 @@
         </div>
       </div>
 
-      <article class="as-lead" anvil:name="lead_box" anvil:dom-node="lead">
+      <article class="as-lead asn-lead" anvil:name="lead_box" anvil:dom-node="lead">
         <div class="as-lead-art"><span class="as-lead-cover" anvil:dom-node="lead_cover" aria-hidden="true"></span>
           <span class="as-lead-flag" anvil:dom-node="lead_flag"></span></div>
         <div class="as-lead-body">
           <div class="as-row as-tight"><a anvil:dom-node="lead_cat"></a><span anvil:dom-node="lead_ev"></span><span anvil:dom-node="lead_early" hidden></span></div>
-          <h2><a class="as-stretch" anvil:dom-node="lead_link"></a></h2>
+          <h2><a class="as-stretch" anvil:dom-node="lead_link"></a><span class="asn-new" anvil:dom-node="lead_new" hidden>New</span></h2>
           <p class="as-lead-dek" anvil:dom-node="lead_dek"></p>
           <div class="as-lead-foot">
             <a class="as-byline" anvil:dom-node="lead_by"><span anvil:dom-node="lead_by_av"></span><span><b anvil:dom-node="lead_by_name"></b><span anvil:dom-node="lead_by_extra"></span></span></a>
@@ -58,8 +58,11 @@
 
       <section anvil:name="list_box">
         <h2 class="as-section" anvil:dom-node="list_title">🧫 Fresh from the lab</h2>
-        <anvil-component type="RepeatingPanel" name="card_panel" prop:item_template="Adorable_Science.Items.ArticleCard" prop:role='["cards"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="card_panel" prop:item_template="Adorable_Science.Items.ArticleCard" prop:role='["asn-rows"]'></anvil-component>
       </section>
+
+      <div anvil:dom-node="shelf"></div>
+      <p class="asn-links" anvil:dom-node="corners"><a href="#friday" anvil:dom-node="go_friday" hidden>Friday good news</a><a href="#try" anvil:dom-node="go_try" hidden>Experiments to try at home</a></p>
 
       <section class="as-watch ytf ytp" id="watch" anvil:name="watch_box" aria-labelledby="ytp-h">
         <style>

@@ -24,9 +24,21 @@ def esc(s):
              .replace('"', "&quot;").replace("'", "&#39;"))
 
 
-def inline(text, sources):
+def words_of(article):
+    """The approved word list of an article: [{"word", "why"}] (server_code/Extras.py), or []."""
+    from . import Extras
+    return (Extras.live_data(article, "words") or {}).get("items") or []
+
+
+def _tap(shown, why):
+    """One tappable word: a real button (keyboard, screen reader); theme/assets/asn.js opens the explanation after it."""
+    return ('<button type="button" class="asn-word" data-asn-why="%s" aria-expanded="false">%s</button>' % (esc(why), shown))
+
+
+def inline(text, sources, words=None):
+    """words = a list of {"word", "why"} still to be marked; each is marked once and then taken off the list."""
     s = esc(text)
-    stash = []
+    stash: list = []
 
     def keep(html):
         stash.append(html)
@@ -45,6 +57,12 @@ def inline(text, sources):
         return keep('<sup class="as-cite as-cite-missing" title="No source #%d yet">%d?</sup>' % (n, n))
 
     s = _CITE.sub(cite, s)
+    left = words if words is not None else []
+    for w in sorted(left, key=lambda w: -len(w["word"])):
+        hit = re.search(r"(?<![\w\x00])%s(?![\w\x00])" % re.escape(esc(w["word"])), s, re.I)
+        if hit:
+            s = s[:hit.start()] + keep(_tap(hit.group(0), w["why"])) + s[hit.end():]
+            left.remove(w)
     s = _BOLD.sub(r"<strong>\1</strong>", s)
     s = _ITAL.sub(r"<em>\1</em>", s)
     s = _ITAL2.sub(r"<em>\1</em>", s)
@@ -52,8 +70,9 @@ def inline(text, sources):
     return s
 
 
-def markdown(body, sources=()):
+def markdown(body, sources=(), words=()):
     sources = list(sources or [])
+    words = [dict(w) for w in (words or [])]
     lines = (body or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     out = []
     para = []
@@ -61,14 +80,14 @@ def markdown(body, sources=()):
 
     def flush_para():
         if para:
-            out.append("<p>%s</p>" % "<br>".join(inline(l, sources) for l in para))
+            out.append("<p>%s</p>" % "<br>".join(inline(l, sources, words) for l in para))
             del para[:]
 
     def flush_list():
         nonlocal lst
         if lst:
             tag, items = lst
-            out.append("<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % inline(i, sources) for i in items), tag))
+            out.append("<%s>%s</%s>" % (tag, "".join("<li>%s</li>" % inline(i, sources, words) for i in items), tag))
             lst = cast(Any, None)
 
     quote = []
@@ -103,7 +122,7 @@ def markdown(body, sources=()):
         if line.startswith("!!"):
             flush_all()
             out.append('<aside class="as-labnote"><span class="as-labnote-tag">🧪 Lab note</span>%s</aside>'
-                       % inline(line[2:].strip(), sources))
+                       % inline(line[2:].strip(), sources, words))
             continue
         if line.startswith(">"):
             flush_para()

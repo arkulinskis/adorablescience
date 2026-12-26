@@ -11,6 +11,11 @@
       <div class="as-banner as-banner-pending" anvil:dom-node="pending_banner" hidden><span aria-hidden="true">🔬</span> <span><b>Under the microscope.</b> It’s waiting for review. Saving as a draft withdraws it from the queue.</span></div>
       <div class="as-reviewnote" anvil:dom-node="note_banner" hidden><b>🧪 Reviewer’s note:</b> <span anvil:dom-node="note_text"></span></div>
 
+      <div class="asn-fix" anvil:name="tags_box"><h2>Your lab report</h2><p>Tick what you've done. The reviewer sees it.</p><div class="asn-tags"><anvil-component type="RepeatingPanel" name="tag_panel" prop:item_template="Adorable_Science.Items.TagTick" prop:role='["contents"]'></anvil-component></div></div>
+      <div class="asn-fix asn-form" anvil:name="fix_box"><h2>What did you change?</h2>
+        <p>Readers knew the version of <span anvil:dom-node="fix_date"></span>. They see a short line about what is different and why.</p>
+        <label class="as-field"><span class="as-field-label">It was</span><anvil-component type="DropDown" name="fix_kind_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label><label class="as-field"><span class="as-field-label">What changed, and why?</span><anvil-component type="TextArea" name="fix_note_box" prop:height="80" prop:placeholder="We wrote that most dogs were adopted. The study only compared how fast."></anvil-component></label></div>
+
       <div class="as-editor">
         <div class="as-editor-main">
           <label class="as-field"><span class="as-field-label">Headline <i anvil:dom-node="title_count">0/140</i></span>
@@ -86,6 +91,9 @@
               <anvil-component type="DropDown" name="subject_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label>
             <label class="as-field"><span class="as-field-label">How many? <i anvil:dom-node="size_count">0/40</i></span>
               <anvil-component type="TextBox" name="size_box" prop:placeholder="e.g. 40 mice · 1,200 people · 3 galaxies"></anvil-component></label>
+            <label class="as-field"><span class="as-field-label">Has anybody checked it again?</span><anvil-component type="DropDown" name="again_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label><label class="as-field"><span class="as-field-label">What would change your mind?</span><anvil-component type="TextArea" name="minds_box" prop:height="72" prop:placeholder="If a bigger study found no difference, we'd write a new story."></anvil-component></label>
+            <p class="as-small" role="status" anvil:dom-node="sure_line"></p>
+            <anvil-component type="CheckBox" name="mine_box" prop:text="I did this study myself" prop:role='["asn-check"]'></anvil-component>
             <label class="as-field as-field-last"><span class="as-field-label">🐴 Hold your horses <i anvil:dom-node="caveat_count">0/180</i></span>
               <anvil-component type="TextArea" name="caveat_box" prop:height="72" prop:placeholder="What it doesn't mean yet, e.g. “It worked in mice; nobody has tried it in people.”"></anvil-component></label>
             <p class="as-snapdesk-hint" anvil:dom-node="caveat_hint" hidden>🐴 Early-stage results: reviewers look for a “Hold your horses” line.</p>
@@ -95,6 +103,9 @@
             <anvil-component type="Button" name="save_button" prop:text="🧫 Save draft" prop:role='["btn", "btn-soft", "btn-block"]'></anvil-component>
             <p class="as-muted as-small">Nothing is published until a Lab Director reviews and approves it.</p>
           </div>
+          <div class="as-panel" anvil:name="help_box"><h2 class="as-panel-title">Stuck?</h2>
+            <p class="as-small" anvil:dom-node="help_state"></p>
+            <div anvil:name="help_form"><label class="as-field"><span class="as-field-label">Ask a Lab Director</span><anvil-component type="TextArea" name="help_text" prop:height="72" prop:placeholder="Is my headline too much?"></anvil-component></label><anvil-component type="Button" name="help_button" prop:text="Ask for help" prop:role='["btn", "btn-soft", "btn-block"]'></anvil-component></div></div>
           <details class="as-panel as-guide" open><summary><h2 class="as-panel-title">🥼 Lab style guide</h2></summary>
             <ul>
               <li><b>Cute is great, misleading is not.</b> Don't exaggerate what was found.</li>

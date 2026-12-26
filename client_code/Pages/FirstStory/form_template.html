@@ -1,0 +1,22 @@
+<anvil-form layout="Adorable_Science.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="as-page asn-form">
+      <ol class="asn-steps" aria-hidden="true" anvil:dom-node="steps"><li></li><li></li><li></li><li></li><li></li></ol>
+      <div class="asn-step">
+        <h1 anvil:dom-node="title"></h1>
+        <p anvil:dom-node="text"></p>
+        <div anvil:name="s1"><label class="as-field"><span class="as-field-label">A link to the study, its DOI, or a few words from its title</span><anvil-component type="TextBox" name="find_box" prop:placeholder="e.g. do bumble bees play"></anvil-component></label><div class="as-row"><anvil-component type="Button" name="find_button" prop:text="Find the study" prop:role='["btn", "btn-soft"]'></anvil-component></div>
+          <p role="status" anvil:dom-node="find_msg"></p><div class="as-picks"><anvil-component type="RepeatingPanel" name="study_panel" prop:item_template="Adorable_Science.Items.StudyPick" prop:role='["contents"]'></anvil-component></div></div>
+        <div anvil:name="s2"><label class="as-field"><span class="as-field-label">Who or what was studied?</span><anvil-component type="DropDown" name="subject_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label><label class="as-field"><span class="as-field-label">How many?</span><anvil-component type="TextBox" name="size_box" prop:placeholder="e.g. 45 bumblebees. Leave it empty when you can't find it."></anvil-component></label><label class="as-field"><span class="as-field-label">Has anybody checked it again?</span><anvil-component type="DropDown" name="again_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label></div>
+        <div anvil:name="s3"><label class="as-field"><span class="as-field-label">What did they find?</span><anvil-component type="TextArea" name="found_box" prop:height="110" prop:placeholder="Bumblebees rolled little balls around, although there was no food in it for them."></anvil-component></label><label class="as-field"><span class="as-field-label">How did they find out?</span><anvil-component type="TextArea" name="how_box" prop:height="150" prop:placeholder="They put balls next to the path to the food and counted…"></anvil-component></label></div>
+        <div anvil:name="s4"><label class="as-field"><span class="as-field-label">Why does it make you smile?</span><anvil-component type="TextArea" name="smile_box" prop:height="100"></anvil-component></label><label class="as-field"><span class="as-field-label">Hold your horses: what does it not mean?</span><anvil-component type="TextArea" name="horses_box" prop:height="80" prop:placeholder="Nobody knows yet whether bees enjoy it the way we do."></anvil-component></label></div>
+        <div anvil:name="s5"><label class="as-field"><span class="as-field-label">Your headline</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Bumblebees roll tiny balls just for fun"></anvil-component></label><label class="as-field"><span class="as-field-label">Its field</span><anvil-component type="DropDown" name="cat_box" prop:include_placeholder="true" prop:placeholder="Pick one…"></anvil-component></label>
+          <anvil-component type="CheckBox" name="help_box" prop:text="I'd like a Lab Director to look over my shoulder" prop:role='["asn-check"]'></anvil-component>
+          <div anvil:name="help_note"><label class="as-field"><span class="as-field-label">What are you stuck on?</span><anvil-component type="TextArea" name="help_text" prop:height="80"></anvil-component></label></div></div>
+        <p class="asn-warn" role="alert" anvil:dom-node="problem" hidden></p>
+        <div class="as-row"><anvil-component type="Button" name="next_button" prop:text="Next" prop:role='["btn", "btn-primary"]'></anvil-component><anvil-component type="Button" name="back_button" prop:text="Back" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component></div>
+        <p class="asn-quiet">Your answers stay in this browser until you're done. <a href="#write">Rather have the whole writing desk?</a></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

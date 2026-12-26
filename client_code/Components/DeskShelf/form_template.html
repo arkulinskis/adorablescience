@@ -1,0 +1,20 @@
+---
+custom_component: true
+help_text: The monthly museum shelf - theme, stories and an optional partner.
+toolbox_item:
+  group: Adorable Science
+  title: DeskShelf
+---
+<div class="asn-form">
+  <p>A few stories on one theme, on the front page for a month. Next month's shelf appears by itself on the first.</p>
+  <div class="asn-pair"><label class="as-field"><span class="as-field-label">Month</span><anvil-component type="TextBox" name="month_box" prop:type="month"></anvil-component></label><label class="as-field"><span class="as-field-label">Theme</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Small and mighty"></anvil-component></label></div>
+  <label class="as-field"><span class="as-field-label">One line about it</span><anvil-component type="TextBox" name="intro_box"></anvil-component></label>
+  <div class="as-field"><span class="as-field-label">Stories on it</span><div class="asn-tags"><anvil-component type="RepeatingPanel" name="story_panel" prop:item_template="Adorable_Science.Items.ShelfPick" prop:role='["contents"]'></anvil-component></div></div>
+  <details class="asn-more asn-last"><summary>A partner</summary><div class="asn-in">
+    <p>A museum or library that agreed to be here. Readers see the word Partner next to it. Leave it empty and nothing shows.</p>
+    <label class="as-field"><span class="as-field-label">Name</span><anvil-component type="TextBox" name="p_name_box"></anvil-component></label><label class="as-field"><span class="as-field-label">One line</span><anvil-component type="TextBox" name="p_text_box"></anvil-component></label><label class="as-field"><span class="as-field-label">Link</span><anvil-component type="TextBox" name="p_url_box" prop:type="url"></anvil-component></label></div></details>
+  <p></p>
+  <div class="as-row"><anvil-component type="Button" name="publish_button" prop:text="Put it up" prop:role='["btn", "btn-primary"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save for later" prop:role='["btn", "btn-soft"]'></anvil-component></div>
+  <h2 class="as-section">Shelves</h2><p class="as-muted" anvil:dom-node="none">None yet.</p>
+  <p class="asn-links" anvil:dom-node="list"></p>
+</div>

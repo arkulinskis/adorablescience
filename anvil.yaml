@@ -74,6 +74,33 @@ db_schema:
     - admin_ui: {order: 22, width: 200}
       name: caveat
       type: string
+    - admin_ui: {order: 23, width: 200}
+      name: replication
+      type: string
+    - admin_ui: {order: 24, width: 200}
+      name: change_minds
+      type: string
+    - admin_ui: {order: 25, width: 200}
+      name: writer_did_study
+      type: bool
+    - admin_ui: {order: 26, width: 200}
+      name: live_copy
+      type: simpleObject
+    - admin_ui: {order: 27, width: 200}
+      name: fix_kind
+      type: string
+    - admin_ui: {order: 28, width: 200}
+      name: fix_note
+      type: string
+    - admin_ui: {order: 29, width: 200}
+      name: fix_tags
+      type: simpleObject
+    - admin_ui: {order: 30, width: 200}
+      name: help_note
+      type: string
+    - admin_ui: {order: 31, width: 200}
+      name: help_open
+      type: bool
     indexes: []
     server: full
     title: Articles
@@ -94,6 +121,28 @@ db_schema:
     indexes: []
     server: full
     title: Boops
+  corrections:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: article
+      target: articles
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: at
+      type: datetime
+    - admin_ui: {order: 2, width: 200}
+      name: kind
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: note
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: changes
+      type: simpleObject
+    indexes: []
+    server: full
+    title: Correction log
   error_log:
     client: none
     columns:
@@ -125,6 +174,121 @@ db_schema:
     indexes: []
     server: full
     title: Error log
+  extras:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: article
+      target: articles
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: kind
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: data
+      type: simpleObject
+    - admin_ui: {order: 3, width: 200}
+      name: live
+      type: simpleObject
+    - admin_ui: {order: 4, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: author
+      target: users
+      type: link_single
+    - admin_ui: {order: 6, width: 200}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 7, width: 200}
+      name: reviewer
+      target: users
+      type: link_single
+    - admin_ui: {order: 8, width: 200}
+      name: note
+      type: string
+    - admin_ui: {order: 9, width: 200}
+      name: approved_at
+      type: datetime
+    - admin_ui: {order: 10, width: 200}
+      name: audio
+      type: media
+    - admin_ui: {order: 11, width: 200}
+      name: live_audio
+      type: media
+    indexes: []
+    server: full
+    title: Article extras
+  friday_list:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: email
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: token
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: consent_at
+      type: datetime
+    - admin_ui: {order: 4, width: 200}
+      name: consent_text
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: confirmed_at
+      type: datetime
+    - admin_ui: {order: 6, width: 200}
+      name: stopped_at
+      type: datetime
+    - admin_ui: {order: 7, width: 200}
+      name: sent_day
+      type: string
+    - admin_ui: {order: 8, width: 200}
+      name: asked_at
+      type: datetime
+    indexes: []
+    server: full
+    title: Friday sign-ups
+  fridays:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: day
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: article
+      target: articles
+      type: link_single
+    - admin_ui: {order: 2, width: 200}
+      name: intro
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: question
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: answer
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 7, width: 200}
+      name: previewed
+      type: string
+    - admin_ui: {order: 8, width: 200}
+      name: sent_at
+      type: datetime
+    - admin_ui: {order: 9, width: 200}
+      name: sent_n
+      type: number
+    indexes: []
+    server: full
+    title: Friday good news
   lab_log:
     client: none
     columns:
@@ -148,6 +312,80 @@ db_schema:
     indexes: []
     server: full
     title: Lab log
+  lab_settings:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: key
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: value
+      type: simpleObject
+    indexes: []
+    server: full
+    title: Lab settings
+  questions:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: article
+      target: articles
+      type: link_single
+    - admin_ui: {order: 1, width: 200}
+      name: name
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: text
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 4, width: 200}
+      name: answer
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: answer_note
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: created
+      type: datetime
+    - admin_ui: {order: 7, width: 200}
+      name: answered_at
+      type: datetime
+    - admin_ui: {order: 8, width: 200}
+      name: answered_by
+      target: users
+      type: link_single
+    indexes: []
+    server: full
+    title: Reader questions
+  shelves:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: month
+      type: string
+    - admin_ui: {order: 1, width: 200}
+      name: title
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      name: intro
+      type: string
+    - admin_ui: {order: 3, width: 200}
+      name: nos
+      type: simpleObject
+    - admin_ui: {order: 4, width: 200}
+      name: partner
+      type: simpleObject
+    - admin_ui: {order: 5, width: 200}
+      name: status
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: updated
+      type: datetime
+    indexes: []
+    server: full
+    title: Monthly shelf
   sources:
     client: none
     columns:
@@ -258,6 +496,10 @@ metadata:
 name: Adorable Science
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
+    <script defer src="_/theme/asn-lab.js?v=c0590bf058"></script>
+    <script defer src="_/theme/asn.js?v=2966d9412b"></script>
     <!-- Prepsto feedback panel (the only feedback channel): every Submit feedback link (data-prepsto-open) opens it -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="7uhztrz" data-button="false" data-label="Submit feedback" async></script>
     <script src="_/theme/legal-kit.js?v=5ed484de89"></script>
@@ -299,6 +541,7 @@ native_deps:
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="_/theme/icons.css?v=8f508d76cd">
     <link rel="stylesheet" href="_/theme/app.css?v=d0561a982c">
+    <link rel="stylesheet" href="_/theme/asn.css?v=ac3130e06a">
     <script src="_/theme/app-kit.js?v=58346bfe37"></script>
 package_name: Adorable_Science
 runtime_options:
@@ -316,6 +559,9 @@ services:
 - client_config: {}
   server_config: {}
   source: /runtime/services/google.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/anvil/email.yml
 - client_config: {}
   server_config: {}
   source: /runtime/services/anvil/secrets.yml

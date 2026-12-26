@@ -4,7 +4,7 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import lab_config as C
-from .Lab import Oops, api, brief, card, clean, ensure_profile, is_admin, me, profile, same_user
+from .Lab import Oops, api, brief, card, clean, ensure_profile, has_col, is_admin, me, profile, same_user, table
 from . import AdminAccess
 
 
@@ -21,8 +21,19 @@ def get_me():
     d = profile(user)
     d["email"] = user["email"]
     d["is_admin"] = bool(user["is_admin"])
-    d["pending_reviews"] = len(app_tables.articles.search(status="pending")) if user["is_admin"] else 0
+    d["pending_reviews"] = _waiting() if user["is_admin"] else 0
     return d
+
+
+def _waiting():
+    """Everything on the Lab Director's desk: stories, extras, questions and calls for help."""
+    n = len(app_tables.articles.search(status="pending"))
+    if table("extras") is not None:
+        n += len(app_tables.extras.search(status="pending"))
+        n += len(app_tables.questions.search(status="new")) + len(app_tables.questions.search(status="answered"))
+    if has_col("help_open"):
+        n += sum(1 for a in app_tables.articles.search(help_open=True) if a["status"] in ("draft", "rejected"))
+    return n
 
 
 @api(user=True)

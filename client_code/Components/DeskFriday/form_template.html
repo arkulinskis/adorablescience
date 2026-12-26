@@ -1,0 +1,20 @@
+---
+custom_component: true
+help_text: Friday good news - write one, publish it, preview and send the email.
+toolbox_item:
+  group: Adorable Science
+  title: DeskFriday
+---
+<div class="asn-form">
+  <p>One story, one picture, one question. The page and the RSS feed are public the moment you publish. Emails go out only when you press Send.</p>
+  <div class="asn-pair"><label class="as-field"><span class="as-field-label">Which Friday?</span><anvil-component type="TextBox" name="day_box" prop:type="date"></anvil-component></label><label class="as-field"><span class="as-field-label">Story</span><anvil-component type="DropDown" name="story_box" prop:include_placeholder="true" prop:placeholder="Pick a published story…"></anvil-component></label></div>
+  <label class="as-field"><span class="as-field-label">A friendly hello</span><anvil-component type="TextArea" name="intro_box" prop:height="80" prop:placeholder="Happy Friday! This week a very small animal did something very big."></anvil-component></label><label class="as-field"><span class="as-field-label">Fact or fluff? Your question</span><anvil-component type="TextBox" name="question_box"></anvil-component></label><label class="as-field"><span class="as-field-label">The answer</span><small class="asn-quiet">It has to be in the story.</small><anvil-component type="TextArea" name="answer_box" prop:height="70"></anvil-component></label>
+  <div class="as-row"><anvil-component type="Button" name="publish_button" prop:text="Publish the page" prop:role='["btn", "btn-primary"]'></anvil-component><anvil-component type="Button" name="save_button" prop:text="Save for later" prop:role='["btn", "btn-soft"]'></anvil-component></div>
+  <h2 class="as-section">Fridays so far</h2>
+  <p class="as-muted" anvil:dom-node="none">None yet. The first one is always the hardest.</p>
+  <anvil-component type="RepeatingPanel" name="issue_panel" prop:item_template="Adorable_Science.Items.FridayRow" prop:role='["asn-lines"]'></anvil-component>
+  <h2 class="as-section">The email</h2>
+  <p anvil:dom-node="mail_state"></p>
+  <label class="as-field"><span class="as-field-label">Who sends it?</span><anvil-component type="TextBox" name="sender_box" prop:placeholder="Adorable Science"></anvil-component></label><label class="as-field"><span class="as-field-label">Postal address</span><small class="asn-quiet">Canadian law wants a real one in every email.</small><anvil-component type="TextBox" name="address_box"></anvil-component></label><label class="as-field"><span class="as-field-label">Another way to reach you (optional)</span><anvil-component type="TextBox" name="contact_box"></anvil-component></label>
+  <div class="as-row"><anvil-component type="Button" name="switch_button" prop:text="Switch it on" prop:role='["btn", "btn-soft"]'></anvil-component></div>
+</div>

@@ -7,6 +7,11 @@ old JavaScript-string version, so every link people have shared keeps working:
     #write            new article              #write/<no>        edit my article
     #lab              my articles              #join[/<return>]   sign in / create account, then back to <return>
     #review           Lab Director desk        #review/<no>       review one article
+    #desk/<what>      extras (one: /<no>/<kind>), questions, friday, shelf: the Lab Director's other lists
+    #class/<no>       class version            #try               experiments to try at home
+    #friday[/<day>]   Friday good news         #friday-ok/<token> confirms the Friday email
+    #shelf            this month's shelf       #first             write your first story, step by step
+    #extras/<no>[/<kind>]  the writer's extras for a story
 
     PAGES[name] = (who may open it, browser-tab title, header tab to light up)   who: None = anyone, "user", "admin"
 Links in templates are plain <a href="#writers">; code calls router.go("article", 12).
@@ -30,6 +35,14 @@ PAGES = {
     "lab": ("user", "My lab", "lab"),
     "join": (None, "Join the lab", ""),
     "review": ("admin", "Review desk", "review"),
+    "desk": ("admin", "Review desk", "review"),
+    "class": (None, "Class version", "home"),
+    "try": (None, "Try this at home", "home"),
+    "friday": (None, "Friday good news", "home"),
+    "friday-ok": (None, "Friday good news", "home"),
+    "shelf": (None, "The shelf", "home"),
+    "first": ("user", "Write your first story", "write"),
+    "extras": ("user", "Extras", "lab"),
 }
 _r: dict = {"listening": False, "page": ""}
 
@@ -60,6 +73,27 @@ def _form(name):
     if name == "join":
         from .Pages.Join import Join
         return Join
+    if name == "desk":
+        from .Pages.Desk import Desk
+        return Desk
+    if name == "class":
+        from .Pages.ClassVersion import ClassVersion
+        return ClassVersion
+    if name == "try":
+        from .Pages.TryList import TryList
+        return TryList
+    if name in ("friday", "friday-ok"):
+        from .Pages.FridayNews import FridayNews
+        return FridayNews
+    if name == "shelf":
+        from .Pages.ShelfPage import ShelfPage
+        return ShelfPage
+    if name == "first":
+        from .Pages.FirstStory import FirstStory
+        return FirstStory
+    if name == "extras":
+        from .Pages.Extras import Extras
+        return Extras
     from .Pages.Review import Review
     return Review
 
@@ -104,7 +138,7 @@ def show():
             page = _problem("Lab Directors only 🥼", "The review desk is for Lab Directors. Your articles are reviewed there.",
                             cta=("Go to my lab", "#lab"))
         else:
-            page = _form(name)(args=args)
+            page = _form(name)(args=[name] + args if name == "friday-ok" else args)
     except api.LabError as e:
         page = _problem("Oops, something fizzled 💥", str(e))
     page_title = getattr(page, "page_title", None) or title

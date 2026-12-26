@@ -1,0 +1,25 @@
+---
+custom_component: true
+help_text: Extras waiting for a Lab Director, and the review of one.
+toolbox_item:
+  group: Adorable Science
+  title: DeskExtras
+---
+<div>
+  <div anvil:name="list_box">
+    <p class="as-muted" anvil:dom-node="count"></p>
+    <anvil-component type="RepeatingPanel" name="row_panel" prop:item_template="Adorable_Science.Items.DeskExtraRow" prop:role='["asn-lines"]'></anvil-component>
+  </div>
+  <div class="asn-form" anvil:name="one_box">
+    <p class="as-crumbs"><a href="#desk/extras">← All extras</a><a class="as-linkish" anvil:dom-node="story" target="_blank" rel="noopener">Open the story</a></p>
+    <h2 anvil:dom-node="title"></h2>
+    <p class="asn-quiet" anvil:dom-node="who"></p>
+    <div anvil:dom-node="body"></div>
+    <p><audio controls anvil:dom-node="player" hidden></audio></p>
+    <div anvil:name="decide_box">
+      <div anvil:name="checker_box"><label class="as-field"><span class="as-field-label">Which adult checked it?</span><small class="asn-quiet">Readers see this name. Somebody who really read the steps and the warnings, or did the experiment.</small><anvil-component type="TextBox" name="checker_box_text"></anvil-component></label></div>
+      <label class="as-field"><span class="as-field-label">A note to the writer</span><anvil-component type="TextArea" name="note_box" prop:height="80"></anvil-component></label>
+      <div class="as-row"><anvil-component type="Button" name="approve_button" prop:text="Approve, readers can see it" prop:role='["btn", "btn-good"]'></anvil-component><anvil-component type="Button" name="back_button" prop:text="Send it back" prop:role='["btn", "btn-soft"]'></anvil-component></div>
+    </div>
+  </div>
+</div>
