@@ -146,3 +146,4 @@
 .anvil-role-asn-check input[type=checkbox] { position: static; margin: 0 !important; flex: none; }
 @media (max-width: 700px) { .asn-lead .as-lead-flag { position: static; transform: none; } }
 @media (max-width: 640px) { .as-topbar { gap: 8px; } .as-brand-name { font-size: 1.2rem; } .as-brand { gap: 7px; } .as-brand-mark { width: 34px; height: 42px; } .as-me { padding: 4px; flex: none; } }
+@media (min-width: 900px) { .as-filters { flex-wrap: wrap; overflow: visible; } }

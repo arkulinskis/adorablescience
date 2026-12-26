@@ -499,7 +499,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script defer src="_/theme/asn-lab.js?v=5c12011cfa"></script>
-    <script defer src="_/theme/asn.js?v=2966d9412b"></script>
+    <script defer src="_/theme/asn.js?v=aefa7b176a"></script>
     <!-- Prepsto feedback panel (the only feedback channel): every Submit feedback link (data-prepsto-open) opens it -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="7uhztrz" data-button="false" data-label="Submit feedback" async></script>
     <script src="_/theme/legal-kit.js?v=5ed484de89"></script>
@@ -541,7 +541,7 @@ native_deps:
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="_/theme/icons.css?v=8f508d76cd">
     <link rel="stylesheet" href="_/theme/app.css?v=d0561a982c">
-    <link rel="stylesheet" href="_/theme/asn.css?v=2048b99412">
+    <link rel="stylesheet" href="_/theme/asn.css?v=cbd95ecbc9">
     <script src="_/theme/app-kit.js?v=58346bfe37"></script>
 package_name: Adorable_Science
 runtime_options:

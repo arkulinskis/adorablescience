@@ -4,7 +4,7 @@
 # moment its published text is kept in articles.live_copy; when the new version is approved the two are compared and one
 # row goes into `corrections`. The original publishing date stays.
 import difflib
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import anvil.tables as tables
 from anvil.tables import app_tables
@@ -91,7 +91,9 @@ def on_approve(a, kind, note, show):
     diff = changes(old, picture_of(a))
     kind = kind if kind in C.FIX_LABEL else (opt(a, "fix_kind") or "update")
     if diff and table("corrections") is not None:
-        app_tables.corrections.add_row(article=a, at=now(), kind=kind, note=note or opt(a, "fix_note"),
+        last = max((r["at"] for r in app_tables.corrections.search(article=a)), default=None)
+        at = now() if last is None else max(now(), last + timedelta(milliseconds=1))  # the log's order is never a tie
+        app_tables.corrections.add_row(article=a, at=at, kind=kind, note=note or opt(a, "fix_note"),
                                        changes={"items": diff[:SHOWN_MAX], "more": max(0, len(diff) - SHOWN_MAX),
                                                 "show": bool(show)})
     put_opt(a, live_copy=None, fix_kind="", fix_note="")

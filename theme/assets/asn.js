@@ -45,6 +45,20 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var b = openWord(); if (b) { close(b); b.focus(); } } });
   if (/^#asn-[a-z]+$/.test(location.hash)) window.addEventListener('load', function () { show(location.hash.slice(5)); });
 
+  /* The starters' recordings are theme files, and that server can't send a part of a file: jumping ahead fails, and an
+     iPhone may not play them at all. So opening "Listen to it" fetches the small file whole. */
+  document.addEventListener('toggle', function (e) {
+    var a = e.target.id === 'asn-listen' && e.target.open && e.target.querySelector('audio');
+    if (!a || a.dataset.whole || (a.getAttribute('src') || '').indexOf('/_/theme/') < 0) return;
+    a.dataset.whole = '1';
+    fetch(a.src).then(function (r) { if (!r.ok) throw r; return r.blob(); }).then(function (b) {
+      var at = a.currentTime, on = !a.paused;
+      a.src = URL.createObjectURL(b);
+      if (at) a.currentTime = at;
+      if (on) a.play().catch(function () {});
+    }).catch(function () { delete a.dataset.whole; });   // the plain address still plays
+  }, true);
+
   /* new since your last visit: a visit ends after 30 quiet minutes. Kept in this browser only. */
   A.lastVisit = function () {
     var key = 'adorablescience.visit', now = Date.now() / 1000, v = {};

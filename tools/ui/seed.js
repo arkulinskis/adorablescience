@@ -98,7 +98,7 @@
     window.SEED = {
       review: review, lab: '#lab', story: '#article/1', klass: '#class/1', extras: '#extras/1', words: '#extras/1/words', first: '#first',
       desk: '#desk/extras', desk1: '#desk/extras/2/class', questions: '#desk/questions', deskfriday: '#desk/friday',
-      deskshelf: '#desk/shelf', friday: '#friday', shelf: '#shelf', tries: '#try', front: '#'
+      deskshelf: '#desk/shelf', friday: '#friday', shelf: '#shelf', tries: '#try', front: '#landing'
     };
     return log.length ? Object.assign({ notes: log }, window.SEED) : window.SEED;
   } catch (e) {
