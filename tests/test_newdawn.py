@@ -92,6 +92,7 @@ fine(approve("sure"))
 oops(call("decide_extra", no, "sure", "x", "approve"), "isn't waiting")
 as_user(None)
 art = fine(call("get_article", no))
+assert "Careful:</b> Keep play dough" in art["pieces"]["more"]
 assert art["extras"]["class"] and "Rita Teacher" in art["pieces"]["more"] and art["sure"]["step"] == 1
 assert art["body_html"].count("asn-word") == len(StarterExtras.EXTRAS[StarterExtras.WOMBAT]["words"]), "each word once"
 k = fine(call("get_class", no))
@@ -283,4 +284,9 @@ fine(call("unpublish", no, "Checking a fact"))
 as_user(None)
 assert Public.class_page(no)[0] == 404 and call("list_experiments") == [] and Friday.issues() == [] and call("get_shelf")["shelf"] is None
 oops(call("get_class", no), "no class")
+# ---- the starters' experiments read as sentences (a list once came out as "['Keep ...']")
+as_user(director)
+for w in fine(call("extras_queue")):
+    r = fine(call("get_extra_review", w["no"], w["kind"]))
+    assert "['" not in json.dumps(r["html"]) and '["' not in str(r["html"]), (w["no"], w["kind"])
 print("NEW DAWN OK")

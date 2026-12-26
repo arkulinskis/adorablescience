@@ -92,8 +92,7 @@ And that's the best part of science. Even poop can have a secret. Bye for now!""
                "Add another book and try again. Is there a hill so steep that even the cube slides?"],
         look="Round things roll. Things with flat sides sit still or slide.",
         why="A cube rests on a whole flat side, so it has to slide or tip over. A ball only touches the hill at one tiny spot. The wombat team did a test like this with dough too.",
-        warnings=["Keep play dough away from children under three: small pieces can be swallowed.",
-                  "Some home-made and shop-bought doughs contain wheat or a lot of salt. It isn't food, also not for pets."],
+        warnings="Keep play dough away from children under three: small pieces can be swallowed. Some home-made and shop-bought doughs contain wheat or a lot of salt. It isn't food, also not for pets.",
         source_title="Ramp Rollers, Science World (Vancouver)", source_url="https://www.scienceworld.ca/resource/ramp-rollers/"),
 )
 
@@ -247,8 +246,7 @@ Still, for somebody smaller than a grain of sand, that's quite a trip. Bye for n
         look="Bubbles and foam. Which glass has more?",
         why="Dry yeast is made of living cells that are resting. With water they wake up, and with sugar they have something to eat. The bubbles are gas they make. "
             "Yeast is not an animal and not a water bear, but drying out and waking up again is something they share.",
-        warnings=["Use warm tap water only. Never hot or boiling water.", "Don't put a lid on the glass: the gas needs a way out.",
-                  "Don't drink it. Pour it down the sink and wash your hands."],
+        warnings="Use warm tap water only. Never hot or boiling water. Don't put a lid on the glass: the gas needs a way out. Don't drink it. Pour it down the sink and wash your hands.",
         source_title="Bring a balloon to life, Crick Kids (Francis Crick Institute)", source_url="https://kids.crick.ac.uk/inside-your-cells/grow-some-yeast"),
 )
 
@@ -329,7 +327,7 @@ Are the rats really laughing? They can't tell us. We can count the squeaks, but 
         look="A long piece wobbles slowly and hums low. A short piece shakes fast and sounds higher.",
         why="Sound is made by shaking. The faster something shakes, the higher it sounds. Tickled rats squeak around 50 thousand shakes a second. "
             "Your ruler can't do that, and your ears couldn't hear it.",
-        warnings=["Only push the end down a little: a bent ruler can snap.", "Keep faces away from the end of the ruler."],
+        warnings="Only push the end down a little: a bent ruler can snap. Keep faces away from the end of the ruler.",
         source_title="Lesson plan: Sound and Pitch, Biophysical Society", source_url="https://biophysics.org/Portals/0/BPSAssets/Education/Documents/BPS_LessonPlan_SoundPitch_Mar2025_sm.pdf"),
 )
 
@@ -413,9 +411,7 @@ But the next time a bumblebee bumbles by, let it bumble. It may have a busy day.
                "Try another kind of flower. Which one is more popular?"],
         look="Who comes, how long they stay, and whether they visit the flower next door.",
         why="Watching and counting without touching is how scientists study animals too. The bee team counted every single roll. One count tells you little. If you do it again on other days, you can start to see a pattern.",
-        warnings=["Look, don't touch. Never catch bees, block their way or go near a nest. Most bumblebees ignore people, but females can sting.",
-                  "If somebody is allergic to stings, choose something else or watch through a window.",
-                  "Sun hat, water, and stay where your adult can see you."],
+        warnings="Look, don't touch. Never catch bees, block their way or go near a nest. Most bumblebees ignore people, but females can sting. If somebody is allergic to stings, choose something else or watch through a window. Sun hat, water, and stay where your adult can see you.",
         source_title="How to count pollinators, University of Illinois", source_url="https://publish.illinois.edu/cupollinators/how-to-count-pollinators/"),
 )
 

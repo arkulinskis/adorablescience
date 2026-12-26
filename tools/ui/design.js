@@ -141,8 +141,8 @@
 
   try {
     const w = phone ? 'phone' : 'desktop';
-    await page('#', () => $('.as-hero'));
-    const articleLink = ($('.as-lead .as-stretch') || $('.as-card .as-stretch')).getAttribute('href');
+    await page('#', () => $('.asn-hero'));
+    const articleLink = ($('.as-lead .as-stretch') || $('.asn-row .as-stretch')).getAttribute('href');
     for (const h0 of PUBLIC) { const h = h0 === 'ARTICLE' ? articleLink : h0; await page(h); scan(h + ' ' + w); }
     await T.director();
     await page('#review', () => $('.as-tabs2'));

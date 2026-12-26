@@ -31,6 +31,13 @@ Built with [Anvil](https://anvil.works). Clone it into Anvil with **"Clone from 
 - **DOI magic** (server_code/Sources.py, Crossref's free API, no key): "✨ Fill from DOI" fills a source's title,
   journal and type; "🔎 Find the original study" lists 5 papers to pick from; retracted papers (Retraction Watch data)
   get a red note, and the review desk checks every DOI source ("No retracted or flagged papers").
+- **Around a story** (all of it waits for a Lab Director before readers see it): word taps, a class version with
+  printable sheets (`/class/<no>`), a recording to listen to, "How sure are we?", "Try this at home" (a named adult
+  checked it), "Ask the writer" with up to three answers, and a correction log when a published story changes.
+- **First story**: `#first` asks five short questions and makes a draft. A Director sends one back by ticking what's missing.
+- **Friday good news** (`/friday`, `/friday.xml`): one story, one picture, one question. The email is off until a Director
+  fills in a postal address and switches it on, and every send needs a preview and a press. Nothing sends by itself.
+- **The shelf**: a few stories on one theme per month; a partner line shows only when there is a partner.
 
 ## First run: becoming a Lab Director
 
@@ -64,6 +71,8 @@ client_code/
   Components/      Mascot (Bea the Beaker), Meter (citation meter), ArticleView (reader + review), Notebook
   Items/           RepeatingPanel rows: ArticleCard, FilterChip, SourceRef, SourceEdit, Pick, LabTile, LabGroup,
                    LabRow, DeskRow, MemberRow, WriterCard, Badge, Check, LogEntry, NavLink
+                   New Dawn pages: ClassVersion, TryList, ShelfPage, FridayNews, FirstStory, Extras (the writer's extras),
+                   Desk (extras, questions, Friday, shelf)
   Dialogs/         NoSources (submit without sources?), TakeDown (note for the writer)
 server_code/
   Lab.py           @api decorator, permissions, row -> dict helpers
@@ -71,8 +80,15 @@ server_code/
   Accounts.py      me, profiles, writers, admin roles
   Articles.py      front page, read, save/submit, withdraw, delete, boops
   Review.py        review queue, approve / send back, feature, take down
+  Extras.py        words, class, listen, sure, try: writing, sending in, approving (table extras)
+  Corrections.py   what changed after publishing (table corrections)
+  Questions.py     reader questions and answers, help for writers (table questions)
+  Friday.py        the Friday page, feed and list (tables fridays, friday_list); Shelf.py the shelf (table shelves)
+  Pieces.py        the HTML of all of these, shared by the app and the real addresses
+  StarterExtras.py the starter stories' extras (they wait at the review desk too)
   Starters.py      five sourced starter articles for an empty front page
-theme/assets/      app.css (the whole look, light + dark), app-kit.js, icons.css, theme.css (Bea spinner), legal-kit.js
+theme/assets/      asn.css + asn.js (New Dawn), asn-lab.js (the 3D lab bench, on nd-stage.js), listen-*.mp3,
+                   app.css (the whole look, light + dark), app-kit.js, icons.css, theme.css (Bea spinner), legal-kit.js
 tools/             check.py (Anvil validator, server tests), ui_test.py (real App Server in Docker + headless Chrome)
 ```
 

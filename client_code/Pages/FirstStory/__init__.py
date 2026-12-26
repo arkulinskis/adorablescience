@@ -117,6 +117,7 @@ class FirstStory(FirstStoryTemplate):
         self.source = {"url": work["url"], "title": work.get("title") or work["url"], "publisher": work.get("publisher") or "",
                        "kind": work["kind"] if work.get("kind") in ("journal", "preprint", "agency", "news") else "other"}
         self.study_panel.items = []
+        bits.show(self.dom_nodes["problem"], False)
         bits.text(self.dom_nodes["find_msg"], "Your study: %s" % self.source["title"])
         if work.get("flag") == "retracted":
             bits.text(self.dom_nodes["find_msg"], "Careful: this paper was retracted. Pick another one, unless that is your story.")

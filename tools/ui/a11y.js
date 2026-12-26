@@ -92,8 +92,8 @@
     }
 
     // ---------------------------------------------------------------- axe on every page
-    await page('#', () => $('.as-hero'));
-    const articleLink = ($('.as-lead .as-stretch') || $('.as-card .as-stretch')).getAttribute('href');
+    await page('#', () => $('.asn-hero'));
+    const articleLink = ($('.as-lead .as-stretch') || $('.asn-row .as-stretch')).getAttribute('href');
     for (const h of PUBLIC) await scan(h === 'ARTICLE' ? articleLink : h);
     await T.director();
     await page('#review', () => $('.as-tabs2'));

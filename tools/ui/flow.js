@@ -15,16 +15,16 @@
   const email = 'flow' + stamp + '@example.com', pw = 'Hb-flow-' + stamp + '-Kq7';
   try {
     // ---- the front page (visitors): the starter articles publish themselves on the first visit
-    await page('#', () => $('.as-hero') && $('.as-lead') && vis($('.as-lead')));
+    await page('#', () => $('.asn-hero') && $('.as-lead') && vis($('.as-lead')));
     ok($$('.as-filter').length === 10, 'front: Everything + 9 field filters');
-    ok($$('.anvil-role-cards .as-card').length >= 4 && /(Featured|Latest) discovery/.test(text($('.as-lead-flag'))), 'front: the starters (a lead story + cards)');
+    ok($$('.asn-row').length >= 4 && /(Featured|Latest) discovery/.test(text($('.as-lead-flag'))), 'front: the starters (a lead story + cards)');
     ok($('.as-footer a[data-prepsto-open][href*="7uhztrz"]') && $('.as-footer [data-lk-open]') && /arkvital\.com/.test(text($('.as-footer'))) && /addanapp\.com/.test(text($('.as-footer'))), 'footer: feedback, Privacy & Terms, arkvital.com, addanapp.com');
     $('.ytf-cover').click();
     await until(() => $('.ytf-frame iframe[src*="youtube-nocookie.com/embed/eoGeoGcAmg8"]'), 'the video player');
     ok(true, 'watch: play swaps the cover for the YouTube player');
     type($('.as-search input'), 'wombat'); btn(/^Search$/).click();
-    await until(() => /result/.test(text($('.as-section'))) && !vis($('.as-hero')), 'search results');
-    ok($$('.anvil-role-cards .as-card').length >= 1, 'search: finds the wombat starter');
+    await until(() => /result/.test(text($('.as-section'))) && !vis($('.asn-hero')), 'search results');
+    ok($$('.asn-row').length >= 1, 'search: finds the wombat starter');
     await page('#topic/space', () => $('.as-filter-on') && /Space/.test(text($('.as-filter-on'))));
     ok(true, 'field filter: #topic/space');
 

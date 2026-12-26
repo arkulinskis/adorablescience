@@ -75,6 +75,8 @@
   html, body { background: #fff !important; }
   .top, footer, .asn-noprint, .as-header, .as-footer, .as-crumbs, .asn-switch, .asn-read > summary, .btn { display: none !important; }
   .asn-sheet { padding: 0; margin: 0; break-after: page; } .asn-sheet:last-child { break-after: auto; } .asn-sheet li, .asn-qa { break-inside: avoid; } main { padding: 0 !important; }
+  @page { margin: 12mm 14mm; }
+  .asn-sheet { font-size: 11pt; line-height: 1.42; } .asn-sheet h1 { font-size: 17pt; margin: 6px 0; } .asn-sheet h2 { font-size: 13pt; margin: 10px 0 4px; } .asn-sheet p { margin: 0 0 7px; max-width: none; font-size: inherit; line-height: inherit; } .asn-sheet li { margin: 0 0 5px; font-size: inherit; line-height: inherit; } .asn-line { height: 1.75em; } .asn-sheet .asn-quiet { font-size: 8.5pt; }
 }
 
 /* ===================================================================== the app only */

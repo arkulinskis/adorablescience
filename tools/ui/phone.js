@@ -13,11 +13,11 @@
     log.push((w > vw + 1 ? 'WIDE ' : 'ok   ') + hash + ' (' + w + ')');
   }
   try {
-    await check('#', () => $('.as-hero'));
+    await check('#', () => $('.asn-hero'));
     await check('#topic/critters');
     await check('#writers');
     await check('#join', () => T.fields().length === 2);
-    const card = $('.as-card .as-stretch') || $('.as-lead .as-stretch');
+    const card = $('.asn-row .as-stretch') || $('.as-lead .as-stretch');
     if (card) await check(card.getAttribute('href'), () => $('.as-article'));
     await T.director();
     await check('#write', () => $('.as-editor'));
